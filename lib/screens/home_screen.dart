@@ -1,8 +1,13 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../models/history_entry.dart';
 import '../services/api_service.dart';
+import '../services/history_service.dart';
 import '../services/user_preferences.dart';
 import 'camera_screen.dart';
 import 'onboarding_screen.dart';
+import 'result_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -30,6 +35,28 @@ class _HomeScreenState extends State<HomeScreen> {
         _homeCountry = home;
       });
     }
+  }
+
+  void _showHistory(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _HistorySheet(
+        onTap: (entry) {
+          Navigator.pop(context);
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ResultScreen(
+                imageFile: File(entry.imagePath),
+                historyEntry: entry,
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -65,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24),
               Text(
-                'Сфотографуй будь-який товар — отримай назву українською та місцевий аналог.',
+                'Сфотографуй будь-який товар - отримай назву українською та місцевий аналог.',
                 style: TextStyle(
                   fontSize: 18,
                   color: colorScheme.onSurfaceVariant,
@@ -133,14 +160,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
+              if (kDebugMode) ...[
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  value: kMockMode,
+                  onChanged: (v) => setState(() => kMockMode = v ?? kMockMode),
+                  title: const Text('Mock mode'),
+                  subtitle: const Text('Skip API call, use fake result'),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
               const SizedBox(height: 8),
-              CheckboxListTile(
-                value: kMockMode,
-                onChanged: (v) => setState(() => kMockMode = v ?? kMockMode),
-                title: const Text('Mock mode'),
-                subtitle: const Text('Skip API call, use fake result'),
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _showHistory(context),
+                  icon: const Icon(Icons.history),
+                  label: const Text('History'),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
             ],
@@ -183,6 +224,89 @@ class _CountryRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _HistorySheet extends StatelessWidget {
+  final void Function(HistoryEntry entry) onTap;
+
+  const _HistorySheet({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = HistoryService.getAll();
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.6,
+      minChildSize: 0.3,
+      maxChildSize: 0.95,
+      builder: (_, scrollController) => Container(
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text('History', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Expanded(
+              child: entries.isEmpty
+                  ? Center(
+                      child: Text(
+                        'No scans yet',
+                        style: TextStyle(color: colorScheme.onSurfaceVariant),
+                      ),
+                    )
+                  : ListView.separated(
+                      controller: scrollController,
+                      itemCount: entries.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (_, i) {
+                        final entry = entries[i];
+                        return ListTile(
+                          leading: ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.file(
+                              File(entry.imagePath),
+                              width: 48,
+                              height: 48,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.broken_image_outlined,
+                                size: 48,
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            entry.originalName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            entry.translatedName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onTap: () => onTap(entry),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

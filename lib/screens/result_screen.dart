@@ -1,12 +1,19 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../models/history_entry.dart';
 import '../models/product_result.dart';
 import '../services/api_service.dart';
+import '../services/history_service.dart';
 
 class ResultScreen extends StatefulWidget {
   final File imageFile;
+  final HistoryEntry? historyEntry;
 
-  const ResultScreen({super.key, required this.imageFile});
+  const ResultScreen({
+    super.key,
+    required this.imageFile,
+    this.historyEntry,
+  });
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -14,13 +21,20 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   ProductResult? _result;
+  HistoryEntry? _entry;
   String? _error;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _analyze();
+    if (widget.historyEntry != null) {
+      _entry = widget.historyEntry;
+      _result = _entry!.toProductResult();
+      _loading = false;
+    } else {
+      _analyze();
+    }
   }
 
   Future<void> _analyze() async {
@@ -30,9 +44,11 @@ class _ResultScreenState extends State<ResultScreen> {
     });
     try {
       final result = await ApiService.analyzeProduct(widget.imageFile);
+      final entry = await HistoryService.save(result, widget.imageFile);
       if (!mounted) return;
       setState(() {
         _result = result;
+        _entry = entry;
         _loading = false;
       });
     } catch (e) {
@@ -44,16 +60,13 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
-  Future<void> _sendFeedback(String feedbackType) async {
-    if (_result == null) return;
-    try {
-      await ApiService.sendFeedback(_result!.id, feedbackType);
-    } catch (_) {}
+  Future<void> _sendFeedback(int feedbackValue) async {
+    if (_entry == null) return;
+    final isChange = _entry!.feedback != null;
+    await HistoryService.setFeedback(_entry!, feedbackValue);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Thanks!'), duration: Duration(seconds: 1)),
-    );
-    Navigator.pop(context);
+    setState(() {});
+    if (!isChange) Navigator.pop(context);
   }
 
   void _showFullImage(BuildContext context) {
@@ -155,6 +168,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Widget _buildResult() {
     final result = _result!;
+    final entry = _entry;
     return Column(
       children: [
         Expanded(
@@ -199,7 +213,9 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: _FeedbackButton(
                     label: '✅ Correct',
                     color: Colors.green,
-                    onTap: () => _sendFeedback('correct'),
+                    currentFeedback: entry?.feedback,
+                    value: HistoryService.feedbackCorrect,
+                    onTap: () => _sendFeedback(HistoryService.feedbackCorrect),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -207,7 +223,9 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: _FeedbackButton(
                     label: '🤏 Almost',
                     color: Colors.orange,
-                    onTap: () => _sendFeedback('almost'),
+                    currentFeedback: entry?.feedback,
+                    value: HistoryService.feedbackAlmost,
+                    onTap: () => _sendFeedback(HistoryService.feedbackAlmost),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -215,7 +233,9 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: _FeedbackButton(
                     label: '❌ Wrong',
                     color: Colors.red,
-                    onTap: () => _sendFeedback('wrong'),
+                    currentFeedback: entry?.feedback,
+                    value: HistoryService.feedbackWrong,
+                    onTap: () => _sendFeedback(HistoryService.feedbackWrong),
                   ),
                 ),
               ],
@@ -255,21 +275,30 @@ class _Field extends StatelessWidget {
 class _FeedbackButton extends StatelessWidget {
   final String label;
   final Color color;
+  final int value;
+  final int? currentFeedback;
   final VoidCallback onTap;
 
   const _FeedbackButton({
     required this.label,
     required this.color,
+    required this.value,
+    required this.currentFeedback,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasFeedback = currentFeedback != null;
+    final isSelected = currentFeedback == value;
+    final active = !hasFeedback || isSelected;
+
     return ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: Colors.white,
+        backgroundColor: active ? color : Colors.grey[200],
+        foregroundColor: active ? Colors.white : Colors.grey[400],
+        elevation: active ? 2 : 0,
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),

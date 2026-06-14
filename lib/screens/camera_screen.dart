@@ -3,6 +3,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../services/image_quality_checker.dart';
 import 'result_screen.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -107,6 +108,32 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
   Future<void> _processImage(File imageFile) async {
     if (!mounted) return;
+
+    QualityResult result;
+    try {
+      result = await ImageQualityChecker.check(imageFile);
+    } catch (_) {
+      result = const QualityResult.ok();
+    }
+
+    if (!mounted) return;
+
+    if (result.passed) {
+      _navigateToResult(imageFile);
+      return;
+    }
+
+    final proceed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _QualityWarningSheet(issue: result.issue!),
+    );
+
+    if (!mounted) return;
+    if (proceed == true) _navigateToResult(imageFile);
+  }
+
+  void _navigateToResult(File imageFile) {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -199,6 +226,71 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QualityWarningSheet extends StatelessWidget {
+  final QualityIssue issue;
+  const _QualityWarningSheet({required this.issue});
+
+  @override
+  Widget build(BuildContext context) {
+    final (IconData icon, Color color, String message) = switch (issue) {
+      QualityIssue.blurry => (
+          Icons.blur_on,
+          Colors.orange,
+          'Фото розмите. Тримайте телефон нерухомо та повторіть знімок.',
+        ),
+      QualityIssue.tooDark => (
+          Icons.brightness_3,
+          Colors.blueGrey,
+          'Недостатнє освітлення. Перейдіть у яскравіше місце.',
+        ),
+      QualityIssue.tooBright => (
+          Icons.wb_sunny,
+          Colors.amber.shade700,
+          'Занадто яскраве світло. Уникайте прямого сонця або спалаху.',
+        ),
+    };
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 48, color: color),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 28),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Переняти знімок'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Все одно'),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

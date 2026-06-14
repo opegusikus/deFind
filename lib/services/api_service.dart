@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/product_result.dart';
 import 'user_preferences.dart';
 
-bool kMockMode = true;
+bool kMockMode = kDebugMode;
 
 class ApiService {
   static Future<ProductResult> analyzeProduct(File imageFile) async {
