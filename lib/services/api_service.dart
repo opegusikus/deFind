@@ -6,11 +6,19 @@ import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import '../models/product_result.dart';
+import 'user_preferences.dart';
 
 bool kMockMode = true;
 
 class ApiService {
   static Future<ProductResult> analyzeProduct(File imageFile) async {
+    final currentCountry =
+        await UserPreferences.getCurrentCountry() ?? 'Ukraine';
+    final homeCountry =
+        await UserPreferences.getHomeCountry() ?? currentCountry;
+    final sameCountry =
+        currentCountry.toLowerCase() == homeCountry.toLowerCase();
+
     if (kMockMode) {
       await Future.delayed(const Duration(seconds: 2));
       return ProductResult(
@@ -19,7 +27,7 @@ class ApiService {
         translatedName: 'Кока-Кола Класик',
         description: 'Газований безалкогольний напій з характерним смаком коли. '
             'Один з найвідоміших брендів у світі.',
-        analogSuggestion: 'Росинка, Живчик',
+        analogSuggestion: sameCountry ? null : 'Local analog in $homeCountry',
       );
     }
 
@@ -27,16 +35,28 @@ class ApiService {
     final bytes = await compute(_resizeSync, rawBytes);
     final base64Image = base64Encode(bytes);
 
-    const prompt =
-        'Analyze this product image. Respond ONLY with valid JSON in this exact format:\n'
-        '{\n'
-        '  "original_name": "product name in its original language",\n'
-        '  "translated_name": "назва товару українською мовою",\n'
-        '  "description": "короткий опис товару українською (1-2 речення)",\n'
-        '  "analog_suggestion": "доступний аналог в Україні, або null якщо немає"\n'
-        '}\n'
-        'If you cannot identify a product, use "Unknown product" for original_name. '
-        'Do not include any text outside the JSON object.';
+    final prompt = sameCountry
+        ? 'Analyze this product image. The user is in $currentCountry (their home country).\n'
+            'Respond ONLY with valid JSON in this exact format:\n'
+            '{\n'
+            '  "original_name": "product name in its original language",\n'
+            '  "translated_name": "назва товару українською мовою",\n'
+            '  "description": "короткий опис товару українською (1-2 речення)",\n'
+            '  "analog_suggestion": null\n'
+            '}\n'
+            'If you cannot identify a product, use "Unknown product" for original_name. '
+            'Do not include any text outside the JSON object.'
+        : 'Analyze this product image. The product is from $currentCountry. '
+            'The user is from $homeCountry and wants a locally available equivalent.\n'
+            'Respond ONLY with valid JSON in this exact format:\n'
+            '{\n'
+            '  "original_name": "product name in its original language",\n'
+            '  "translated_name": "назва товару українською мовою",\n'
+            '  "description": "короткий опис товару українською (1-2 речення)",\n'
+            '  "analog_suggestion": "name of equivalent product available in $homeCountry, or null if none"\n'
+            '}\n'
+            'If you cannot identify a product, use "Unknown product" for original_name. '
+            'Do not include any text outside the JSON object.';
 
     final response = await http
         .post(

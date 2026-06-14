@@ -91,13 +91,16 @@ class _ResultScreenState extends State<ResultScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: Image.file(
-                widget.imageFile,
-                fit: BoxFit.cover,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: Image.file(
+                  widget.imageFile,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),

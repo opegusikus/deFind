@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'screens/home_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'services/user_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
-  runApp(const DeFindApp());
+  final onboardingDone = await UserPreferences.isOnboardingComplete();
+  runApp(DeFindApp(showOnboarding: !onboardingDone));
 }
 
 class DeFindApp extends StatelessWidget {
-  const DeFindApp({super.key});
+  final bool showOnboarding;
+  const DeFindApp({super.key, required this.showOnboarding});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +24,7 @@ class DeFindApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: showOnboarding ? const OnboardingScreen() : const HomeScreen(),
     );
   }
 }

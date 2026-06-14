@@ -1,17 +1,24 @@
-# defind
+# deFind
 
-A new Flutter project.
+A Flutter app that uses AI to identify products from photos and translate their names into Ukrainian, along with local Ukrainian market alternatives.
 
-## Getting Started
+Point the camera at any product — deFind sends the image to Claude (Anthropic) and returns the product name, a Ukrainian translation, a short description, and a suggested local analog.
 
-This project is a starting point for a Flutter application.
+## Install
 
-A few resources to get you started if this is your first Flutter project:
+1. Clone the repo and install Flutter dependencies:
+   ```bash
+   flutter pub get
+   ```
+2. Create a `.env` file in the project root:
+   ```
+   ANTHROPIC_API_KEY=your_key_here
+   ```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run
+```
+
+Toggle **Mock mode** on the home screen to skip API calls and use a fake result during development.
