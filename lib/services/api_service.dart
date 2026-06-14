@@ -1,0 +1,124 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import '../models/product_result.dart';
+
+class ApiService {
+  static Future<ProductResult> analyzeProduct(File imageFile) async {
+    final bytes = await imageFile.readAsBytes();
+    final base64Image = base64Encode(bytes);
+
+    const prompt =
+        'Analyze this product image. Respond ONLY with valid JSON in this exact format:\n'
+        '{\n'
+        '  "original_name": "product name in its original language",\n'
+        '  "translated_name": "назва товару українською мовою",\n'
+        '  "description": "короткий опис товару українською (1-2 речення)",\n'
+        '  "analog_suggestion": "доступний аналог в Україні, або null якщо немає"\n'
+        '}\n'
+        'If you cannot identify a product, use "Unknown product" for original_name. '
+        'Do not include any text outside the JSON object.';
+
+    final response = await http
+        .post(
+          Uri.parse('https://api.anthropic.com/v1/messages'),
+          headers: {
+            'x-api-key': dotenv.env['ANTHROPIC_API_KEY'] ?? '',
+            'anthropic-version': '2023-06-01',
+            'content-type': 'application/json',
+          },
+          body: jsonEncode({
+            'model': 'claude-sonnet-4-6',
+            'max_tokens': 512,
+            'messages': [
+              {
+                'role': 'user',
+                'content': [
+                  {
+                    'type': 'image',
+                    'source': {
+                      'type': 'base64',
+                      'media_type': _mediaType(imageFile.path),
+                      'data': base64Image,
+                    },
+                  },
+                  {'type': 'text', 'text': prompt},
+                ],
+              },
+            ],
+          }),
+        )
+        .timeout(const Duration(seconds: 60));
+
+    if (response.statusCode != 200) {
+      throw HttpException('API error ${response.statusCode}: ${response.body}');
+    }
+
+    final envelope = jsonDecode(response.body) as Map<String, dynamic>;
+    final contentList = envelope['content'] as List<dynamic>;
+    final rawText =
+        (contentList.first as Map<String, dynamic>)['text'] as String;
+
+    // Strip markdown code fences Claude sometimes adds around JSON
+    final cleaned = rawText
+        .trim()
+        .replaceAll(RegExp(r'^```(?:json)?\s*'), '')
+        .replaceAll(RegExp(r'\s*```$'), '')
+        .trim();
+
+    final Map<String, dynamic> parsed;
+    try {
+      parsed = jsonDecode(cleaned) as Map<String, dynamic>;
+    } catch (_) {
+      throw const FormatException('Could not parse AI response as JSON');
+    }
+
+    String? analog = parsed['analog_suggestion'] as String?;
+    if (analog != null && (analog.isEmpty || analog.toLowerCase() == 'null')) {
+      analog = null;
+    }
+
+    return ProductResult(
+      id: '${DateTime.now().millisecondsSinceEpoch}',
+      originalName: parsed['original_name'] as String? ?? 'Unknown',
+      translatedName: parsed['translated_name'] as String? ?? 'Unknown',
+      description: parsed['description'] as String? ?? '',
+      analogSuggestion: analog,
+    );
+  }
+
+  static Future<void> sendFeedback(
+      String resultId, String feedbackType) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}/feedback_log.json');
+
+    List<dynamic> existing = [];
+    if (await file.exists()) {
+      try {
+        existing = jsonDecode(await file.readAsString()) as List<dynamic>;
+      } catch (_) {
+        existing = [];
+      }
+    }
+
+    existing.add({
+      'result_id': resultId,
+      'feedback_type': feedbackType,
+      'timestamp': DateTime.now().toIso8601String(),
+    });
+
+    await file.writeAsString(jsonEncode(existing));
+  }
+
+  static String _mediaType(String path) {
+    final ext = path.toLowerCase().split('.').last;
+    return switch (ext) {
+      'png' => 'image/png',
+      'gif' => 'image/gif',
+      'webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
+  }
+}
