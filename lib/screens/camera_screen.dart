@@ -3,7 +3,6 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
-import '../services/api_service.dart';
 import 'result_screen.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -107,12 +106,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   }
 
   Future<void> _processImage(File imageFile) async {
-    final result = await ApiService.analyzeProduct(imageFile);
     if (!mounted) return;
-    await Navigator.push(
+    Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => ResultScreen(result: result, imageFile: imageFile),
+        builder: (_) => ResultScreen(imageFile: imageFile),
       ),
     );
   }
@@ -160,20 +158,10 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                   : const CircularProgressIndicator(color: Colors.white),
             ),
           if (_isLoading)
-            Container(
+            const ColoredBox(
               color: Colors.black54,
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    SizedBox(height: 16),
-                    Text(
-                      'Analyzing...',
-                      style: TextStyle(color: Colors.white, fontSize: 18),
-                    ),
-                  ],
-                ),
+              child: Center(
+                child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
           Positioned(
