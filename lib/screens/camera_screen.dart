@@ -142,57 +142,63 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          if (_isInitialized && _controller != null)
-            Positioned.fill(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _controller!.value.previewSize!.height,
-                  height: _controller!.value.previewSize!.width,
+          Column(
+            children: [
+              SizedBox(height: MediaQuery.of(context).padding.top + 8),
+              if (_isInitialized && _controller != null)
+                AspectRatio(
+                  aspectRatio: _controller!.value.previewSize!.height /
+                      _controller!.value.previewSize!.width,
                   child: CameraPreview(_controller!),
+                )
+              else
+                Expanded(
+                  child: Center(
+                    child: _permissionError != null
+                        ? Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Text(
+                              _permissionError!,
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 16),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : const CircularProgressIndicator(color: Colors.white),
+                  ),
                 ),
-              ),
-            )
-          else
-            Center(
-              child: _permissionError != null
-                  ? Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        _permissionError!,
-                        style: const TextStyle(color: Colors.white70, fontSize: 16),
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                  : const CircularProgressIndicator(color: Colors.white),
-            ),
-          if (_isLoading)
-            const ColoredBox(
-              color: Colors.black54,
-              child: Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            ),
-          Positioned(
-            bottom: 48,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.photo_library, color: Colors.white, size: 32),
-                  onPressed: _isLoading ? null : _pickFromGallery,
-                  tooltip: 'Pick from gallery',
+              if (_isInitialized && _controller != null)
+                Expanded(
+                  child: Center(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.photo_library,
+                              color: Colors.white, size: 32),
+                          onPressed: _isLoading ? null : _pickFromGallery,
+                          tooltip: 'Pick from gallery',
+                        ),
+                        const SizedBox(width: 24),
+                        _ShutterButton(
+                          onTap: _isLoading ? null : _takePhoto,
+                        ),
+                        const SizedBox(width: 72),
+                      ],
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 24),
-                _ShutterButton(
-                  onTap: _isLoading ? null : _takePhoto,
-                ),
-                const SizedBox(width: 72),
-              ],
-            ),
+            ],
           ),
+          if (_isLoading)
+            const Positioned.fill(
+              child: ColoredBox(
+                color: Colors.black54,
+                child: Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+              ),
+            ),
         ],
       ),
     );

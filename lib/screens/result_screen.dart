@@ -56,6 +56,24 @@ class _ResultScreenState extends State<ResultScreen> {
     Navigator.pop(context);
   }
 
+  void _showFullImage(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => GestureDetector(
+        onTap: () => Navigator.pop(ctx),
+        child: ColoredBox(
+          color: Colors.black87,
+          child: Center(
+            child: Image.file(
+              widget.imageFile,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,12 +91,12 @@ class _ResultScreenState extends State<ResultScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: double.infinity,
-            child: ClipRRect(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: AspectRatio(
+              aspectRatio: 1,
               child: Image.file(
                 widget.imageFile,
-                height: 220,
                 fit: BoxFit.cover,
               ),
             ),
@@ -142,13 +160,17 @@ class _ResultScreenState extends State<ResultScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.file(
-                    widget.imageFile,
-                    height: 250,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
+                GestureDetector(
+                  onTap: () => _showFullImage(context),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Image.file(
+                        widget.imageFile,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
