@@ -54,7 +54,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
     final controller = CameraController(
       cameras.first,
-      ResolutionPreset.high,
+      ResolutionPreset.max,
       enableAudio: false,
     );
 
@@ -143,7 +143,16 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       body: Stack(
         children: [
           if (_isInitialized && _controller != null)
-            Positioned.fill(child: CameraPreview(_controller!))
+            Positioned.fill(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: _controller!.value.previewSize!.height,
+                  height: _controller!.value.previewSize!.width,
+                  child: CameraPreview(_controller!),
+                ),
+              ),
+            )
           else
             Center(
               child: _permissionError != null

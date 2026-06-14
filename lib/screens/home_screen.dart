@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import '../services/api_service.dart';
 import 'camera_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -63,7 +69,16 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 16),
+              CheckboxListTile(
+                value: kMockMode,
+                onChanged: (v) => setState(() => kMockMode = v ?? kMockMode),
+                title: const Text('Mock mode'),
+                subtitle: const Text('Skip API call, use fake result'),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: 24),
             ],
           ),
         ),

@@ -1,13 +1,30 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import '../models/product_result.dart';
 
+bool kMockMode = true;
+
 class ApiService {
   static Future<ProductResult> analyzeProduct(File imageFile) async {
-    final bytes = await imageFile.readAsBytes();
+    if (kMockMode) {
+      await Future.delayed(const Duration(seconds: 2));
+      return ProductResult(
+        id: '${DateTime.now().millisecondsSinceEpoch}',
+        originalName: 'Coca-Cola Classic',
+        translatedName: 'Кока-Кола Класик',
+        description: 'Газований безалкогольний напій з характерним смаком коли. '
+            'Один з найвідоміших брендів у світі.',
+        analogSuggestion: 'Росинка, Живчик',
+      );
+    }
+
+    final rawBytes = await imageFile.readAsBytes();
+    final bytes = await compute(_resizeSync, rawBytes);
     final base64Image = base64Encode(bytes);
 
     const prompt =
@@ -120,5 +137,18 @@ class ApiService {
       'webp' => 'image/webp',
       _ => 'image/jpeg',
     };
+  }
+
+  // Runs on a separate isolate via compute() to avoid blocking the UI.
+  static Uint8List _resizeSync(Uint8List bytes) {
+    const maxDimension = 1500;
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return bytes;
+    final long = decoded.width > decoded.height ? decoded.width : decoded.height;
+    if (long <= maxDimension) return bytes;
+    final resized = decoded.width >= decoded.height
+        ? img.copyResize(decoded, width: maxDimension)
+        : img.copyResize(decoded, height: maxDimension);
+    return img.encodeJpg(resized, quality: 85);
   }
 }
