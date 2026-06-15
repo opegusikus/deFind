@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/history_entry.dart';
 import '../models/product_result.dart';
 import '../services/api_service.dart';
 import '../services/history_service.dart';
+import '../services/ocr_service.dart';
 
 class ResultScreen extends StatefulWidget {
   final File imageFile;
@@ -23,6 +25,7 @@ class _ResultScreenState extends State<ResultScreen> {
   ProductResult? _result;
   HistoryEntry? _entry;
   String? _error;
+  String? _ocrText;
   bool _loading = true;
 
   @override
@@ -43,12 +46,14 @@ class _ResultScreenState extends State<ResultScreen> {
       _error = null;
     });
     try {
-      final result = await ApiService.analyzeProduct(widget.imageFile);
+      final ocrText = kOcrEnabled ? await OcrService.extractText(widget.imageFile) : '';
+      final result = await ApiService.analyzeProduct(widget.imageFile, ocrText: ocrText);
       final entry = await HistoryService.save(result, widget.imageFile);
       if (!mounted) return;
       setState(() {
         _result = result;
         _entry = entry;
+        _ocrText = ocrText;
         _loading = false;
       });
     } catch (e) {
@@ -190,6 +195,41 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                   ),
                 ),
+                if (kOcrEnabled && kDebugMode && _ocrText != null && _ocrText!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.amber.shade300),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'OCR TEXT (debug)',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.amber.shade800,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _ocrText!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.amber.shade900,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 _Field(label: 'Product', value: result.originalName),
                 const SizedBox(height: 12),

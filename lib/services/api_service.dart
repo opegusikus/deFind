@@ -10,8 +10,13 @@ import 'user_preferences.dart';
 
 bool kMockMode = kDebugMode;
 
+const int _kMinOcrLength = 20;
+
 class ApiService {
-  static Future<ProductResult> analyzeProduct(File imageFile) async {
+  static Future<ProductResult> analyzeProduct(
+    File imageFile, {
+    String? ocrText,
+  }) async {
     final currentCountry =
         await UserPreferences.getCurrentCountry() ?? 'Ukraine';
     final homeCountry =
@@ -31,6 +36,74 @@ class ApiService {
       );
     }
 
+    final http.Response response;
+    if (ocrText != null && ocrText.trim().length >= _kMinOcrLength) {
+      response = await _sendTextRequest(
+          ocrText, currentCountry, homeCountry, sameCountry);
+    } else {
+      response = await _sendImageRequest(
+          imageFile, currentCountry, homeCountry, sameCountry);
+    }
+
+    return _parseResponse(response);
+  }
+
+  static Future<http.Response> _sendTextRequest(
+    String ocrText,
+    String currentCountry,
+    String homeCountry,
+    bool sameCountry,
+  ) {
+    final prompt = sameCountry
+        ? 'The following text was extracted from a product label: "$ocrText"\n\n'
+            'Identify the product. The user is in $currentCountry (their home country).\n'
+            'Respond ONLY with valid JSON in this exact format:\n'
+            '{\n'
+            '  "original_name": "product name in its original language",\n'
+            '  "translated_name": "назва товару українською мовою",\n'
+            '  "description": "короткий опис товару українською (1-2 речення)",\n'
+            '  "analog_suggestion": null\n'
+            '}\n'
+            'If you cannot identify a product from the text, use "Unknown product" for original_name. '
+            'Do not include any text outside the JSON object.'
+        : 'The following text was extracted from a product label: "$ocrText"\n\n'
+            'The product is from $currentCountry. '
+            'The user is from $homeCountry and wants a locally available equivalent.\n'
+            'Respond ONLY with valid JSON in this exact format:\n'
+            '{\n'
+            '  "original_name": "product name in its original language",\n'
+            '  "translated_name": "назва товару українською мовою",\n'
+            '  "description": "короткий опис товару українською (1-2 речення)",\n'
+            '  "analog_suggestion": "name of equivalent product available in $homeCountry, or null if none"\n'
+            '}\n'
+            'If you cannot identify a product from the text, use "Unknown product" for original_name. '
+            'Do not include any text outside the JSON object.';
+
+    return http
+        .post(
+          Uri.parse('https://api.anthropic.com/v1/messages'),
+          headers: {
+            'x-api-key': dotenv.env['ANTHROPIC_API_KEY'] ?? '',
+            'anthropic-version': '2023-06-01',
+            'content-type': 'application/json',
+          },
+          body: jsonEncode({
+            'model': 'claude-sonnet-4-6',
+            'max_tokens': 512,
+            'messages': [
+              {'role': 'user', 'content': prompt},
+            ],
+          }),
+        )
+        .timeout(const Duration(seconds: 30));
+  }
+
+  static Future<http.Response> _sendImageRequest(
+    File imageFile,
+    String currentCountry,
+    String homeCountry,
+    bool sameCountry,
+  ) async {
     final rawBytes = await imageFile.readAsBytes();
     final bytes = await compute(_resizeSync, rawBytes);
     final base64Image = base64Encode(bytes);
@@ -58,7 +131,7 @@ class ApiService {
             'If you cannot identify a product, use "Unknown product" for original_name. '
             'Do not include any text outside the JSON object.';
 
-    final response = await http
+    return http
         .post(
           Uri.parse('https://api.anthropic.com/v1/messages'),
           headers: {
@@ -88,7 +161,9 @@ class ApiService {
           }),
         )
         .timeout(const Duration(seconds: 60));
+  }
 
+  static ProductResult _parseResponse(http.Response response) {
     if (response.statusCode != 200) {
       throw HttpException('API error ${response.statusCode}: ${response.body}');
     }

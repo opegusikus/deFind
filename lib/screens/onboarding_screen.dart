@@ -21,15 +21,23 @@ const List<String> kCountries = [
 ];
 
 class OnboardingScreen extends StatefulWidget {
+  /// Editing existing location settings - skips the terms page.
   final bool allowSkip;
-  const OnboardingScreen({super.key, this.allowSkip = false});
+  /// Show only the terms page when the policy was updated.
+  final bool termsOnly;
+
+  const OnboardingScreen({
+    super.key,
+    this.allowSkip = false,
+    this.termsOnly = false,
+  });
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  int _step = 0;
+  late int _step;
   late final PageController _pageController;
 
   String? _selectedCurrent;
@@ -39,20 +47,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   TextEditingController? _currentFieldController;
   TextEditingController? _homeFieldController;
 
-  bool get _canAdvance => _step == 0
-      ? _selectedCurrent != null && !_detecting
-      : _selectedHome != null;
+  bool _termsAccepted = false;
+  bool _privacyAccepted = false;
+
+  // Step layout:
+  //   0 - Terms & Privacy  (skipped when allowSkip)
+  //   1 - Current location (skipped when termsOnly)
+  //   2 - Home country     (skipped when termsOnly)
+
+  int get _firstStep => widget.allowSkip ? 1 : 0;
+
+  bool get _canAdvance {
+    if (_step == 0) return _termsAccepted && _privacyAccepted;
+    if (_step == 1) return _selectedCurrent != null && !_detecting;
+    return _selectedHome != null;
+  }
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    _step = _firstStep;
+    _pageController = PageController(initialPage: _firstStep);
+
     if (widget.allowSkip) {
+      _termsAccepted = true;
+      _privacyAccepted = true;
       _loadExisting();
-    } else {
-      setState(() => _detecting = true);
-      _detectCurrentCountry();
     }
+    // For termsOnly and first-install, location detection starts when the
+    // user advances from the terms page to the location page.
   }
 
   @override
@@ -67,6 +90,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     if (current != null) _setCountry(current, isCurrent: true);
     if (home != null) _setCountry(home, isCurrent: false);
+  }
+
+  void _retryDetection() {
+    setState(() {
+      _detecting = true;
+      _locationError = false;
+    });
+    _detectCurrentCountry();
   }
 
   Future<void> _detectCurrentCountry() async {
@@ -116,22 +147,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _advance() {
-    if (_step == 0) {
-      setState(() => _step = 1);
-      _pageController.animateToPage(
-        1,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOut,
-      );
-    } else {
+    if (widget.termsOnly || _step == 2) {
       _confirm();
+      return;
+    }
+    final next = _step + 1;
+    setState(() => _step = next);
+    _pageController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+    // Start location detection the moment the user lands on the location page.
+    if (next == 1 && !_detecting && _selectedCurrent == null && !_locationError) {
+      setState(() => _detecting = true);
+      _detectCurrentCountry();
     }
   }
 
   void _goBack() {
-    setState(() => _step = 0);
+    final prev = _step - 1;
+    setState(() => _step = prev);
     _pageController.animateToPage(
-      0,
+      prev,
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeInOut,
     );
@@ -139,8 +177,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _confirm() async {
     if (!_canAdvance) return;
-    await UserPreferences.setCurrentCountry(_selectedCurrent!);
-    await UserPreferences.setHomeCountry(_selectedHome!);
+    await UserPreferences.setTermsAccepted();
+    if (!widget.termsOnly) {
+      await UserPreferences.setCurrentCountry(_selectedCurrent!);
+      await UserPreferences.setHomeCountry(_selectedHome!);
+    }
     if (!mounted) return;
     if (widget.allowSkip) {
       Navigator.pop(context);
@@ -155,10 +196,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final showBackButton =
+        _step > _firstStep && !widget.termsOnly;
+
     return PopScope(
-      canPop: _step == 0 && widget.allowSkip,
+      canPop: widget.allowSkip && _step == _firstStep,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _step > 0) _goBack();
+        if (!didPop && showBackButton) _goBack();
       },
       child: Scaffold(
         backgroundColor: colorScheme.surface,
@@ -173,7 +217,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     SizedBox(
                       height: 40,
-                      child: _step == 1
+                      child: showBackButton
                           ? IconButton(
                               onPressed: _goBack,
                               icon: const Icon(Icons.arrow_back),
@@ -202,7 +246,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    _buildProgressDots(colorScheme),
+                    if (!widget.termsOnly) _buildProgressDots(colorScheme),
                   ],
                 ),
               ),
@@ -211,8 +255,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   controller: _pageController,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    _buildStep0(colorScheme),
-                    _buildStep1(colorScheme),
+                    _buildStepTerms(colorScheme),
+                    _buildStepLocation(colorScheme),
+                    _buildStepHome(colorScheme),
                   ],
                 ),
               ),
@@ -231,10 +276,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        child: Text(_step == 0 ? 'Далі' : 'Продовжити'),
+                        child: Text(
+                          (widget.termsOnly || _step == 2)
+                              ? 'Продовжити'
+                              : 'Далі',
+                        ),
                       ),
                     ),
-                    if (widget.allowSkip && _step == 0) ...[
+                    if (widget.allowSkip && _step == _firstStep) ...[
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
@@ -255,11 +304,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildProgressDots(ColorScheme colorScheme) {
+    // allowSkip skips step 0, so show 2 dots; otherwise 3.
+    final dots = widget.allowSkip
+        ? [1, 2]
+        : [0, 1, 2];
     return Row(
       children: [
-        _buildDot(active: _step == 0, colorScheme: colorScheme),
-        const SizedBox(width: 6),
-        _buildDot(active: _step == 1, colorScheme: colorScheme),
+        for (int i = 0; i < dots.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          _buildDot(active: _step == dots[i], colorScheme: colorScheme),
+        ],
       ],
     );
   }
@@ -276,7 +330,99 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildStep0(ColorScheme colorScheme) {
+  Widget _buildStepTerms(ColorScheme colorScheme) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.termsOnly ? 'Оновлення умов' : 'Перед початком',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            widget.termsOnly
+                ? 'Наші документи були оновлені. Будь ласка, ознайомся та прийми їх.'
+                : 'Будь ласка, ознайомся з документами та прийми їх.',
+            style: TextStyle(
+              fontSize: 15,
+              color: colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 32),
+          _buildConsentRow(
+            accepted: _termsAccepted,
+            onChanged: (v) => setState(() => _termsAccepted = v ?? false),
+            label: 'Я приймаю ',
+            linkText: 'Умови використання',
+            colorScheme: colorScheme,
+          ),
+          const SizedBox(height: 8),
+          _buildConsentRow(
+            accepted: _privacyAccepted,
+            onChanged: (v) => setState(() => _privacyAccepted = v ?? false),
+            label: 'Я приймаю ',
+            linkText: 'Політику конфіденційності',
+            colorScheme: colorScheme,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConsentRow({
+    required bool accepted,
+    required void Function(bool?) onChanged,
+    required String label,
+    required String linkText,
+    required ColorScheme colorScheme,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Checkbox(
+          value: accepted,
+          onChanged: onChanged,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                label,
+                style: TextStyle(fontSize: 15, color: colorScheme.onSurface),
+              ),
+              GestureDetector(
+                onTap: () {
+                  // TODO: open link
+                },
+                child: Text(
+                  linkText,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                    decorationColor: colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStepLocation(ColorScheme colorScheme) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
       child: Column(
@@ -292,7 +438,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Підкажи свою поточну локацію — ми спробуємо визначити її автоматично.',
+            'Підкажи свою поточну локацію - ми спробуємо визначити її автоматично.',
             style: TextStyle(
               fontSize: 15,
               color: colorScheme.onSurfaceVariant,
@@ -304,6 +450,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             label: 'Поточна країна',
             icon: Icons.location_on_outlined,
             enabled: !_detecting,
+            initialValue: _selectedCurrent,
             onControllerReady: (c) => _currentFieldController = c,
             onSelected: (v) => setState(() => _selectedCurrent = v),
             onTextChanged: (_) => setState(() => _selectedCurrent = null),
@@ -337,10 +484,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     size: 12, color: colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
-                  'Could not detect — enter manually',
+                  'Could not detect - enter manually',
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: _retryDetection,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.refresh,
+                          size: 12, color: colorScheme.primary),
+                      const SizedBox(width: 2),
+                      Text(
+                        'Retry',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -350,7 +517,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildStep1(ColorScheme colorScheme) {
+  Widget _buildStepHome(ColorScheme colorScheme) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
       child: Column(
@@ -377,6 +544,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _buildAutocomplete(
             label: 'Дім',
             icon: Icons.home_outlined,
+            initialValue: _selectedHome,
             onControllerReady: (c) => _homeFieldController = c,
             onSelected: (v) => setState(() => _selectedHome = v),
             onTextChanged: (_) => setState(() => _selectedHome = null),
@@ -393,6 +561,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required void Function(String) onSelected,
     required void Function(String) onTextChanged,
     bool enabled = true,
+    String? initialValue,
   }) {
     return Autocomplete<String>(
       optionsBuilder: (value) {
@@ -404,6 +573,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       onSelected: onSelected,
       fieldViewBuilder: (context, controller, focusNode, onSubmit) {
         onControllerReady(controller);
+        if (initialValue != null && controller.text.isEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (controller.text.isEmpty) controller.text = initialValue;
+          });
+        }
         return TextField(
           controller: controller,
           focusNode: focusNode,

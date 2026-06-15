@@ -9,13 +9,25 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
   await HistoryService.init();
+
   final onboardingDone = await UserPreferences.isOnboardingComplete();
-  runApp(DeFindApp(showOnboarding: !onboardingDone));
+  final termsAccepted = await UserPreferences.isTermsAccepted();
+
+  final Widget home;
+  if (!onboardingDone) {
+    home = const OnboardingScreen();
+  } else if (!termsAccepted) {
+    home = const OnboardingScreen(termsOnly: true);
+  } else {
+    home = const HomeScreen();
+  }
+
+  runApp(DeFindApp(home: home));
 }
 
 class DeFindApp extends StatelessWidget {
-  final bool showOnboarding;
-  const DeFindApp({super.key, required this.showOnboarding});
+  final Widget home;
+  const DeFindApp({super.key, required this.home});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +38,7 @@ class DeFindApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: showOnboarding ? const OnboardingScreen() : const HomeScreen(),
+      home: home,
     );
   }
 }
