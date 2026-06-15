@@ -251,7 +251,8 @@ class _ResultScreenState extends State<ResultScreen> {
               children: [
                 Expanded(
                   child: _FeedbackButton(
-                    label: '✅ Correct',
+                    label: 'Correct',
+                    icon: Icons.check,
                     color: Colors.green,
                     currentFeedback: entry?.feedback,
                     value: HistoryService.feedbackCorrect,
@@ -261,7 +262,8 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _FeedbackButton(
-                    label: '🤏 Almost',
+                    label: 'Don\'t know',
+                    icon: Icons.remove,
                     color: Colors.orange,
                     currentFeedback: entry?.feedback,
                     value: HistoryService.feedbackAlmost,
@@ -271,7 +273,8 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _FeedbackButton(
-                    label: '❌ Wrong',
+                    label: 'Wrong',
+                    icon: Icons.close,
                     color: Colors.red,
                     currentFeedback: entry?.feedback,
                     value: HistoryService.feedbackWrong,
@@ -314,6 +317,7 @@ class _Field extends StatelessWidget {
 
 class _FeedbackButton extends StatelessWidget {
   final String label;
+  final IconData icon;
   final Color color;
   final int value;
   final int? currentFeedback;
@@ -321,6 +325,7 @@ class _FeedbackButton extends StatelessWidget {
 
   const _FeedbackButton({
     required this.label,
+    required this.icon,
     required this.color,
     required this.value,
     required this.currentFeedback,
@@ -342,10 +347,17 @@ class _FeedbackButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      child: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 13),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12),
+          ),
+        ],
       ),
     );
   }

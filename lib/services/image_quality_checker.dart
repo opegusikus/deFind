@@ -29,11 +29,11 @@ QualityResult _checkQuality(Uint8List bytes) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return const QualityResult.ok();
 
-  final small = decoded.width > _kDownsampleWidth
-      ? img.copyResize(decoded, width: _kDownsampleWidth)
-      : decoded;
-
-  img.grayscale(small);
+  final small = img.grayscale(
+    decoded.width > _kDownsampleWidth
+        ? img.copyResize(decoded, width: _kDownsampleWidth)
+        : decoded,
+  );
 
   final int totalPixels = small.width * small.height;
 

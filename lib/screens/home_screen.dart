@@ -216,7 +216,7 @@ class _CountryRow extends StatelessWidget {
           style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
         ),
         Text(
-          country ?? '—',
+          country ?? '-',
           style: TextStyle(
             fontSize: 13,
             color: colorScheme.onSurface,

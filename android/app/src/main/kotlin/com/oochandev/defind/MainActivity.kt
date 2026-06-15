@@ -1,4 +1,4 @@
-package com.example.defind
+package com.oochandev.defind
 
 import io.flutter.embedding.android.FlutterActivity
 
