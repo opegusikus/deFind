@@ -6,6 +6,7 @@ import '../models/product_result.dart';
 import '../services/api_service.dart';
 import '../services/history_service.dart';
 import '../services/ocr_service.dart';
+import '../services/usage_service.dart';
 
 class ResultScreen extends StatefulWidget {
   final File imageFile;
@@ -49,6 +50,7 @@ class _ResultScreenState extends State<ResultScreen> {
       final ocrText = kOcrEnabled ? await OcrService.extractText(widget.imageFile) : '';
       final result = await ApiService.analyzeProduct(widget.imageFile, ocrText: ocrText);
       final entry = await HistoryService.save(result, widget.imageFile);
+      await UsageService.recordScan();
       if (!mounted) return;
       setState(() {
         _result = result;

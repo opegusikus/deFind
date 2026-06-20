@@ -8,6 +8,8 @@ import 'screens/sign_in_screen.dart';
 import 'services/history_service.dart';
 import 'services/user_preferences.dart';
 
+final RouteObserver<ModalRoute<void>> routeObserver = RouteObserver<ModalRoute<void>>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
@@ -45,6 +47,7 @@ class DeFindApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
+      navigatorObservers: [routeObserver],
       home: home,
     );
   }

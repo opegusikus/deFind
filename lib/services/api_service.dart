@@ -1,16 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import '../models/product_result.dart';
 import 'user_preferences.dart';
-
-bool kMockMode = kDebugMode;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 const int _kMinOcrLength = 20;
+
+final String _kBaseUrl = dotenv.get('SERVER_ADDRESS', fallback: 'http://localhost:3000');
 
 class ApiService {
   static Future<ProductResult> analyzeProduct(
