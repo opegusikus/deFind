@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 class PaywallSheet extends StatelessWidget {
   const PaywallSheet({super.key});
@@ -17,6 +18,7 @@ class PaywallSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 56),
       child: Column(
@@ -34,14 +36,14 @@ class PaywallSheet extends StatelessWidget {
           Icon(Icons.lock_outline, size: 48, color: colorScheme.primary),
           const SizedBox(height: 16),
           Text(
-            'Daily limit reached',
+            l10n.paywallTitle,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
           ),
           const SizedBox(height: 8),
           Text(
-            "You've used all 3 free scans for today.\nCome back tomorrow for 3 more, or upgrade for unlimited scans.",
+            l10n.paywallBody,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
@@ -61,7 +63,7 @@ class PaywallSheet extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: const Text('Upgrade — coming soon'),
+              child: Text(l10n.paywallUpgradeButton),
             ),
           ),
           const SizedBox(height: 8),
@@ -69,7 +71,7 @@ class PaywallSheet extends StatelessWidget {
             width: double.infinity,
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Maybe later'),
+              child: Text(l10n.paywallMaybeLater),
             ),
           ),
         ],

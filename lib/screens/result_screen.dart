@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../models/history_entry.dart';
 import '../models/product_result.dart';
 import '../services/api_service.dart';
@@ -96,17 +97,18 @@ class _ResultScreenState extends State<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Result')),
+      appBar: AppBar(title: Text(l10n.resultTitle)),
       body: _loading
-          ? _buildLoading()
+          ? _buildLoading(l10n)
           : _error != null
-              ? _buildError()
-              : _buildResult(),
+              ? _buildError(l10n)
+              : _buildResult(l10n),
     );
   }
 
-  Widget _buildLoading() {
+  Widget _buildLoading(AppLocalizations l10n) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -128,7 +130,7 @@ class _ResultScreenState extends State<ResultScreen> {
           const CircularProgressIndicator(),
           const SizedBox(height: 20),
           Text(
-            'Analyzing...',
+            l10n.resultAnalyzing,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -138,7 +140,7 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
-  Widget _buildError() {
+  Widget _buildError(AppLocalizations l10n) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -148,7 +150,7 @@ class _ResultScreenState extends State<ResultScreen> {
             Icon(Icons.error_outline, size: 52, color: Colors.red[400]),
             const SizedBox(height: 16),
             Text(
-              'Could not analyze image',
+              l10n.resultCouldNotAnalyze,
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -165,7 +167,7 @@ class _ResultScreenState extends State<ResultScreen> {
             FilledButton.icon(
               onPressed: _analyze,
               icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
+              label: Text(l10n.resultRetry),
             ),
           ],
         ),
@@ -173,7 +175,7 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
-  Widget _buildResult() {
+  Widget _buildResult(AppLocalizations l10n) {
     final result = _result!;
     final entry = _entry;
     return Column(
@@ -233,14 +235,14 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ],
                 const SizedBox(height: 20),
-                _Field(label: 'Product', value: result.originalName),
+                _Field(label: l10n.resultFieldProduct, value: result.originalName),
                 const SizedBox(height: 12),
-                _Field(label: 'Translated', value: result.translatedName),
+                _Field(label: l10n.resultFieldTranslated, value: result.translatedName),
                 const SizedBox(height: 12),
-                _Field(label: 'Description', value: result.description),
+                _Field(label: l10n.resultFieldDescription, value: result.description),
                 if (result.analogSuggestion != null) ...[
                   const SizedBox(height: 12),
-                  _Field(label: 'Local Analog', value: result.analogSuggestion!),
+                  _Field(label: l10n.resultFieldAnalog, value: result.analogSuggestion!),
                 ],
               ],
             ),
@@ -253,7 +255,7 @@ class _ResultScreenState extends State<ResultScreen> {
               children: [
                 Expanded(
                   child: _FeedbackButton(
-                    label: 'Correct',
+                    label: l10n.resultFeedbackCorrect,
                     icon: Icons.check,
                     color: Colors.green,
                     currentFeedback: entry?.feedback,
@@ -264,7 +266,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _FeedbackButton(
-                    label: 'Don\'t know',
+                    label: l10n.resultFeedbackDontKnow,
                     icon: Icons.remove,
                     color: Colors.orange,
                     currentFeedback: entry?.feedback,
@@ -275,7 +277,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _FeedbackButton(
-                    label: 'Wrong',
+                    label: l10n.resultFeedbackWrong,
                     icon: Icons.close,
                     color: Colors.red,
                     currentFeedback: entry?.feedback,

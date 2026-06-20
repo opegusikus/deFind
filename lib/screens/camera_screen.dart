@@ -3,6 +3,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../l10n/l10n.dart';
 import '../services/image_quality_checker.dart';
 import 'result_screen.dart';
 
@@ -44,7 +45,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     final status = await Permission.camera.request();
     if (!status.isGranted) {
       if (mounted) {
-        setState(() => _permissionError = 'Camera permission is required.');
+        setState(() => _permissionError = context.l10n.cameraPermissionRequired);
       }
       return;
     }
@@ -52,7 +53,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     final cameras = await availableCameras();
     if (cameras.isEmpty) {
       if (mounted) {
-        setState(() => _permissionError = 'No cameras found on this device.');
+        setState(() => _permissionError = context.l10n.cameraNoCamerasFound);
       }
       return;
     }
@@ -148,19 +149,20 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
   void _showError(String message) {
     if (!mounted) return;
+    final l10n = context.l10n;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Error'),
-        content: Text('Could not analyze image.\n\n$message'),
+        title: Text(l10n.cameraError),
+        content: Text(l10n.cameraCouldNotAnalyze(message)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(l10n.cameraCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Retry'),
+            child: Text(l10n.cameraRetry),
           ),
         ],
       ),
@@ -169,6 +171,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -208,7 +211,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                           icon: const Icon(Icons.photo_library,
                               color: Colors.white, size: 32),
                           onPressed: _isLoading ? null : _pickFromGallery,
-                          tooltip: 'Pick from gallery',
+                          tooltip: l10n.cameraPickFromGallery,
                         ),
                         const SizedBox(width: 24),
                         _ShutterButton(
@@ -242,21 +245,22 @@ class _QualityWarningSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (IconData icon, Color color, String message) = switch (issue) {
       QualityIssue.blurry => (
           Icons.blur_on,
           Colors.orange,
-          'Фото розмите. Тримайте телефон нерухомо та повторіть знімок.',
+          l10n.cameraQualityBlurry,
         ),
       QualityIssue.tooDark => (
           Icons.brightness_3,
           Colors.blueGrey,
-          'Недостатнє освітлення. Перейдіть у яскравіше місце.',
+          l10n.cameraQualityTooDark,
         ),
       QualityIssue.tooBright => (
           Icons.wb_sunny,
           Colors.amber.shade700,
-          'Занадто яскраве світло. Уникайте прямого сонця або спалаху.',
+          l10n.cameraQualityTooBright,
         ),
     };
 
@@ -283,14 +287,14 @@ class _QualityWarningSheet extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Переняти знімок'),
+                  child: Text(l10n.cameraRetakePhoto),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Все одно'),
+                  child: Text(l10n.cameraUseAnyway),
                 ),
               ),
             ],

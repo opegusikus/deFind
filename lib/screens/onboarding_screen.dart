@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../l10n/l10n.dart';
 import '../services/user_preferences.dart';
 import 'home_screen.dart';
 
@@ -74,8 +75,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _privacyAccepted = true;
       _loadExisting();
     }
-    // For termsOnly and first-install, location detection starts when the
-    // user advances from the terms page to the location page.
   }
 
   @override
@@ -158,7 +157,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeInOut,
     );
-    // Start location detection the moment the user lands on the location page.
     if (next == 1 && !_detecting && _selectedCurrent == null && !_locationError) {
       setState(() => _detecting = true);
       _detectCurrentCountry();
@@ -196,8 +194,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final showBackButton =
-        _step > _firstStep && !widget.termsOnly;
+    final l10n = context.l10n;
+    final showBackButton = _step > _firstStep && !widget.termsOnly;
 
     return PopScope(
       canPop: widget.allowSkip && _step == _firstStep,
@@ -255,9 +253,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   controller: _pageController,
                   physics: const NeverScrollableScrollPhysics(),
                   children: [
-                    _buildStepTerms(colorScheme),
-                    _buildStepLocation(colorScheme),
-                    _buildStepHome(colorScheme),
+                    _buildStepTerms(colorScheme, l10n),
+                    _buildStepLocation(colorScheme, l10n),
+                    _buildStepHome(colorScheme, l10n),
                   ],
                 ),
               ),
@@ -278,8 +276,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         child: Text(
                           (widget.termsOnly || _step == 2)
-                              ? 'Продовжити'
-                              : 'Далі',
+                              ? l10n.onboardingContinue
+                              : l10n.onboardingNext,
                         ),
                       ),
                     ),
@@ -289,7 +287,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: double.infinity,
                         child: TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text('Скасувати'),
+                          child: Text(l10n.onboardingCancel),
                         ),
                       ),
                     ],
@@ -304,10 +302,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildProgressDots(ColorScheme colorScheme) {
-    // allowSkip skips step 0, so show 2 dots; otherwise 3.
-    final dots = widget.allowSkip
-        ? [1, 2]
-        : [0, 1, 2];
+    final dots = widget.allowSkip ? [1, 2] : [0, 1, 2];
     return Row(
       children: [
         for (int i = 0; i < dots.length; i++) ...[
@@ -330,14 +325,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildStepTerms(ColorScheme colorScheme) {
+  Widget _buildStepTerms(ColorScheme colorScheme, AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.termsOnly ? 'Оновлення умов' : 'Перед початком',
+            widget.termsOnly ? l10n.onboardingTermsUpdatedTitle : l10n.onboardingBeforeStartTitle,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -346,9 +341,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            widget.termsOnly
-                ? 'Наші документи були оновлені. Будь ласка, ознайомся та прийми їх.'
-                : 'Будь ласка, ознайомся з документами та прийми їх.',
+            widget.termsOnly ? l10n.onboardingTermsUpdatedBody : l10n.onboardingTermsBody,
             style: TextStyle(
               fontSize: 15,
               color: colorScheme.onSurfaceVariant,
@@ -359,16 +352,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           _buildConsentRow(
             accepted: _termsAccepted,
             onChanged: (v) => setState(() => _termsAccepted = v ?? false),
-            label: 'Я приймаю ',
-            linkText: 'Умови використання',
+            label: l10n.onboardingIAccept,
+            linkText: l10n.onboardingTermsLink,
             colorScheme: colorScheme,
           ),
           const SizedBox(height: 8),
           _buildConsentRow(
             accepted: _privacyAccepted,
             onChanged: (v) => setState(() => _privacyAccepted = v ?? false),
-            label: 'Я приймаю ',
-            linkText: 'Політику конфіденційності',
+            label: l10n.onboardingIAccept,
+            linkText: l10n.onboardingPrivacyLink,
             colorScheme: colorScheme,
           ),
         ],
@@ -422,14 +415,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildStepLocation(ColorScheme colorScheme) {
+  Widget _buildStepLocation(ColorScheme colorScheme, AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Де ти зараз?',
+            l10n.onboardingWhereAreYou,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -438,7 +431,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Підкажи свою поточну локацію - ми спробуємо визначити її автоматично.',
+            l10n.onboardingLocationSubtitle,
             style: TextStyle(
               fontSize: 15,
               color: colorScheme.onSurfaceVariant,
@@ -447,7 +440,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 24),
           _buildAutocomplete(
-            label: 'Поточна країна',
+            label: l10n.onboardingCurrentCountry,
             icon: Icons.location_on_outlined,
             enabled: !_detecting,
             initialValue: _selectedCurrent,
@@ -469,7 +462,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Detecting location…',
+                  l10n.onboardingDetectingLocation,
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
@@ -484,7 +477,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     size: 12, color: colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
-                  'Could not detect - enter manually',
+                  l10n.onboardingLocationError,
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
@@ -500,7 +493,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           size: 12, color: colorScheme.primary),
                       const SizedBox(width: 2),
                       Text(
-                        'Retry',
+                        l10n.onboardingRetry,
                         style: TextStyle(
                           fontSize: 12,
                           color: colorScheme.primary,
@@ -517,14 +510,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _buildStepHome(ColorScheme colorScheme) {
+  Widget _buildStepHome(ColorScheme colorScheme, AppLocalizations l10n) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Твоя рідна країна?',
+            l10n.onboardingWhatsYourHome,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -533,7 +526,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Ми знайдемо аналоги товарів, доступні саме там.',
+            l10n.onboardingHomeSubtitle,
             style: TextStyle(
               fontSize: 15,
               color: colorScheme.onSurfaceVariant,
@@ -542,7 +535,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 24),
           _buildAutocomplete(
-            label: 'Дім',
+            label: l10n.onboardingHomeCountry,
             icon: Icons.home_outlined,
             initialValue: _selectedHome,
             onControllerReady: (c) => _homeFieldController = c,
@@ -571,7 +564,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         );
       },
       onSelected: onSelected,
-      fieldViewBuilder: (context, controller, focusNode, onSubmit) {
+      fieldViewBuilder: (ctx, controller, focusNode, onSubmit) {
         onControllerReady(controller);
         if (initialValue != null && controller.text.isEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -584,7 +577,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           enabled: enabled,
           decoration: InputDecoration(
             labelText: label,
-            hintText: 'Start typing…',
+            hintText: context.l10n.onboardingStartTyping,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -595,7 +588,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           },
         );
       },
-      optionsViewBuilder: (context, onSelected, options) {
+      optionsViewBuilder: (ctx, onSelected, options) {
         return Align(
           alignment: Alignment.topLeft,
           child: Material(

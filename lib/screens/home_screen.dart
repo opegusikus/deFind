@@ -1,9 +1,10 @@
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/history_entry.dart';
-import '../services/api_service.dart';
 import '../services/history_service.dart';
 import '../services/usage_service.dart';
 import '../services/user_preferences.dart';
@@ -11,6 +12,7 @@ import '../widgets/paywall_sheet.dart';
 import 'camera_screen.dart';
 import 'onboarding_screen.dart';
 import 'result_screen.dart';
+import 'sign_in_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,6 +22,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with RouteAware {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
   String? _currentCountry;
   String? _homeCountry;
   int _remainingScans = 3;
@@ -87,169 +91,321 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: colorScheme.surface,
+      drawer: const _SettingsDrawer(),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Spacer(flex: 2),
-              Text(
-                'de',
-                style: TextStyle(
-                  fontSize: 56,
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.primary,
-                  height: 1,
-                ),
-              ),
-              Text(
-                'Find',
-                style: TextStyle(
-                  fontSize: 56,
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.onSurface,
-                  height: 1,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Сфотографуй будь-який товар - отримай назву українською та місцевий аналог.',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.5,
-                ),
-              ),
-              const Spacer(flex: 3),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () async {
-                    if (_remainingScans <= 0) {
-                      await PaywallSheet.show(context);
-                      return;
-                    }
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CameraScreen()),
-                    );
-                    _loadData();
-                  },
-                  icon: const Icon(Icons.camera_alt_outlined),
-                  label: const Text('Відкрити камеру'),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    textStyle: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Center(
-                child: Text(
-                  _remainingScans > 0
-                      ? '$_remainingScans free scan${_remainingScans == 1 ? '' : 's'} remaining today'
-                      : 'No free scans remaining today',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: _remainingScans > 0
-                        ? colorScheme.onSurfaceVariant
-                        : colorScheme.error,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _CountryRow(
-                          icon: Icons.location_on_outlined,
-                          label: 'Зараз',
-                          country: _currentCountry,
-                          colorScheme: colorScheme,
-                        ),
-                        const SizedBox(height: 2),
-                        _CountryRow(
-                          icon: Icons.home_outlined,
-                          label: 'Дім',
-                          country: _homeCountry,
-                          colorScheme: colorScheme,
-                        ),
-                      ],
+                  const Spacer(flex: 2),
+                  Text(
+                    'de',
+                    style: TextStyle(
+                      fontSize: 56,
+                      fontWeight: FontWeight.w800,
+                      color: colorScheme.primary,
+                      height: 1,
                     ),
                   ),
-                  TextButton(
-                    onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const OnboardingScreen(allowSkip: true),
-                        ),
-                      );
-                      _loadCountries();
-                    },
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  Text(
+                    'Find',
+                    style: TextStyle(
+                      fontSize: 56,
+                      fontWeight: FontWeight.w800,
+                      color: colorScheme.onSurface,
+                      height: 1,
                     ),
-                    child: const Text('Змінити'),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.homeTagline,
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.5,
+                    ),
+                  ),
+                  const Spacer(flex: 3),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () async {
+                        if (_remainingScans <= 0) {
+                          await PaywallSheet.show(context);
+                          return;
+                        }
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const CameraScreen()),
+                        );
+                        _loadData();
+                      },
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: Text(l10n.homeCameraButton),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        textStyle: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: Text(
+                      _remainingScans > 0
+                          ? l10n.homeScansRemaining(_remainingScans)
+                          : l10n.homeNoScansRemaining,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _remainingScans > 0
+                            ? colorScheme.onSurfaceVariant
+                            : colorScheme.error,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _CountryRow(
+                              icon: Icons.location_on_outlined,
+                              label: l10n.homeCurrentLabel,
+                              country: _currentCountry,
+                              colorScheme: colorScheme,
+                            ),
+                            const SizedBox(height: 2),
+                            _CountryRow(
+                              icon: Icons.home_outlined,
+                              label: l10n.homeHomeLabel,
+                              country: _homeCountry,
+                              colorScheme: colorScheme,
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const OnboardingScreen(allowSkip: true),
+                            ),
+                          );
+                          _loadCountries();
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(l10n.homeChangeButton),
+                      ),
+                    ],
+                  ),
+                  if (kDebugMode) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          await UsageService.resetScans();
+                          await _loadData();
+                        },
+                        icon: const Icon(Icons.refresh, size: 18),
+                        label: Text(l10n.homeResetScansButton),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          foregroundColor: colorScheme.error,
+                          side: BorderSide(color: colorScheme.error.withValues(alpha: 0.5)),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _showHistory(context),
+                      icon: const Icon(Icons.history),
+                      label: Text(l10n.homeHistoryButton),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
+            Positioned(
+              top: 8,
+              left: 0,
+              child: IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: () => _scaffoldKey.currentState!.openDrawer(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsDrawer extends StatelessWidget {
+  const _SettingsDrawer();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final user = FirebaseAuth.instance.currentUser;
+    final initial = (user?.displayName?.isNotEmpty == true
+            ? user!.displayName!
+            : user?.email ?? '?')
+        .substring(0, 1)
+        .toUpperCase();
+
+    return Drawer(
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: [
+                  Text(
+                    l10n.settingsTitle,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
-              if (kDebugMode) ...[
-                const SizedBox(height: 8),
-                CheckboxListTile(
-                  value: kMockMode,
-                  onChanged: (v) => setState(() => kMockMode = v ?? kMockMode),
-                  title: const Text('Mock mode'),
-                  subtitle: const Text('Skip API call, use fake result'),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      await UsageService.resetScans();
-                      await _loadData();
-                    },
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Reset scan limit'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      foregroundColor: colorScheme.error,
-                      side: BorderSide(color: colorScheme.error.withValues(alpha: 0.5)),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _showHistory(context),
-                  icon: const Icon(Icons.history),
-                  label: const Text('History'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+            ),
+            const Divider(height: 1),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                l10n.settingsAccount,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurfaceVariant,
+                  letterSpacing: 0.8,
                 ),
               ),
-              const SizedBox(height: 24),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colorScheme.primaryContainer,
+                foregroundColor: colorScheme.onPrimaryContainer,
+                backgroundImage: user?.photoURL != null
+                    ? NetworkImage(user!.photoURL!)
+                    : null,
+                child: user?.photoURL == null ? Text(initial) : null,
+              ),
+              title: Text(
+                user?.displayName ?? user?.email ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: user?.displayName != null
+                  ? Text(
+                      user!.email ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            _LanguageSelector(l10n: l10n),
+            const Spacer(),
+            const Divider(height: 1),
+            ListTile(
+              leading: Icon(Icons.logout, color: colorScheme.error),
+              title: Text(
+                l10n.settingsLogout,
+                style: TextStyle(color: colorScheme.error),
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                await FirebaseAuth.instance.signOut();
+                if (context.mounted) {
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (_) => const SignInScreen()),
+                    (_) => false,
+                  );
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _LanguageSelector extends StatelessWidget {
+  final AppLocalizations l10n;
+  const _LanguageSelector({required this.l10n});
+
+  static const _codes = ['en', 'uk', 'ja'];
+
+  String _label(AppLocalizations l10n, String code) => switch (code) {
+        'en' => l10n.langEnglish,
+        'uk' => l10n.langUkrainian,
+        'ja' => l10n.langJapanese,
+        _ => code,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Locale?>(
+      valueListenable: appLocale,
+      builder: (context, locale, _) {
+        final currentCode = locale?.languageCode ?? 'en';
+        return ListTile(
+          leading: const Icon(Icons.language),
+          title: Text(l10n.settingsLanguage),
+          trailing: DropdownButton<String>(
+            value: currentCode,
+            underline: const SizedBox.shrink(),
+            items: _codes
+                .map((code) => DropdownMenuItem(
+                      value: code,
+                      child: Text(_label(l10n, code)),
+                    ))
+                .toList(),
+            onChanged: (value) async {
+              if (value == null) return;
+              appLocale.value = Locale(value);
+              await UserPreferences.setLocale(value);
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -299,6 +455,7 @@ class _HistorySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = HistoryService.getAll();
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -321,7 +478,7 @@ class _HistorySheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Text('History', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.homeHistoryButton, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Expanded(
               child: entries.isEmpty

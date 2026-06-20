@@ -10,6 +10,7 @@ class UserPreferences {
   static const _keyHomeCountry = 'home_country';
   static const _keyTermsVersion = 'terms_version';
   static const _keyPrivacyVersion = 'privacy_version';
+  static const _keyLocale = 'locale';
 
   static Future<bool> isOnboardingComplete() async {
     final prefs = await SharedPreferences.getInstance();
@@ -47,5 +48,15 @@ class UserPreferences {
   static Future<void> setHomeCountry(String country) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyHomeCountry, country);
+  }
+
+  static Future<String?> getLocale() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyLocale);
+  }
+
+  static Future<void> setLocale(String languageCode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyLocale, languageCode);
   }
 }

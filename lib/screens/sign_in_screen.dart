@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 import '../services/auth_service.dart';
 import '../services/user_preferences.dart';
 import 'home_screen.dart';
@@ -42,6 +43,21 @@ class _SignInScreenState extends State<SignInScreen> {
     });
   }
 
+  String _authError(FirebaseAuthException e) {
+    final l10n = context.l10n;
+    return switch (e.code) {
+      'user-not-found' => l10n.authErrorUserNotFound,
+      'wrong-password' => l10n.authErrorWrongPassword,
+      'invalid-credential' => l10n.authErrorInvalidCredential,
+      'email-already-in-use' => l10n.authErrorEmailAlreadyInUse,
+      'weak-password' => l10n.authErrorWeakPassword,
+      'invalid-email' => l10n.authErrorInvalidEmail,
+      'too-many-requests' => l10n.authErrorTooManyRequests,
+      'network-request-failed' => l10n.authErrorNetworkFailed,
+      _ => l10n.authErrorUnknown,
+    };
+  }
+
   Future<void> _navigateAfterSignIn() async {
     final onboardingDone = await UserPreferences.isOnboardingComplete();
     final termsAccepted = await UserPreferences.isTermsAccepted();
@@ -58,20 +74,21 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _submitEmail() async {
+    final l10n = context.l10n;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Please fill in all fields.');
+      setState(() => _error = l10n.signInFillAllFields);
       return;
     }
     if (_mode == _Mode.signUp) {
       if (_confirmController.text != password) {
-        setState(() => _error = 'Passwords do not match.');
+        setState(() => _error = l10n.signInPasswordsDoNotMatch);
         return;
       }
       if (password.length < 6) {
-        setState(() => _error = 'Password must be at least 6 characters.');
+        setState(() => _error = l10n.signInPasswordTooShort);
         return;
       }
     }
@@ -92,20 +109,21 @@ class _SignInScreenState extends State<SignInScreen> {
     } on FirebaseAuthException catch (e) {
       setState(() {
         _loading = false;
-        _error = AuthService.authError(e);
+        _error = _authError(e);
       });
     } catch (_) {
       setState(() {
         _loading = false;
-        _error = 'Something went wrong. Please try again.';
+        _error = context.l10n.signInSomethingWentWrong;
       });
     }
   }
 
   Future<void> _submitReset() async {
+    final l10n = context.l10n;
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      setState(() => _error = 'Enter your email address.');
+      setState(() => _error = l10n.signInEnterEmail);
       return;
     }
     setState(() {
@@ -117,17 +135,17 @@ class _SignInScreenState extends State<SignInScreen> {
       await AuthService.sendPasswordReset(email);
       setState(() {
         _loading = false;
-        _successMessage = 'Reset link sent — check your inbox.';
+        _successMessage = context.l10n.signInResetSent;
       });
     } on FirebaseAuthException catch (e) {
       setState(() {
         _loading = false;
-        _error = AuthService.authError(e);
+        _error = _authError(e);
       });
     } catch (_) {
       setState(() {
         _loading = false;
-        _error = 'Something went wrong. Please try again.';
+        _error = context.l10n.signInSomethingWentWrong;
       });
     }
   }
@@ -148,12 +166,12 @@ class _SignInScreenState extends State<SignInScreen> {
     } on FirebaseAuthException catch (e) {
       setState(() {
         _loading = false;
-        _error = AuthService.authError(e);
+        _error = _authError(e);
       });
     } catch (_) {
       setState(() {
         _loading = false;
-        _error = 'Google sign-in failed. Please try again.';
+        _error = context.l10n.signInGoogleFailed;
       });
     }
   }
@@ -161,6 +179,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: SafeArea(
@@ -190,12 +209,12 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               const SizedBox(height: 40),
               if (_mode != _Mode.resetPassword) ...[
-                _buildEmailField(colorScheme),
+                _buildEmailField(l10n),
                 const SizedBox(height: 12),
-                _buildPasswordField(colorScheme),
+                _buildPasswordField(l10n),
                 if (_mode == _Mode.signUp) ...[
                   const SizedBox(height: 12),
-                  _buildConfirmField(colorScheme),
+                  _buildConfirmField(l10n),
                 ],
                 if (_mode == _Mode.signIn) ...[
                   Align(
@@ -208,7 +227,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('Forgot password?'),
+                      child: Text(l10n.signInForgotPassword),
                     ),
                   ),
                 ],
@@ -235,7 +254,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                           )
                         : Text(
-                            _mode == _Mode.signIn ? 'Sign In' : 'Create Account',
+                            _mode == _Mode.signIn ? l10n.signInButton : l10n.signUpButton,
                           ),
                   ),
                 ),
@@ -246,7 +265,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
-                        'or',
+                        l10n.signInOr,
                         style: TextStyle(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
@@ -259,7 +278,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _loading ? null : _signInWithGoogle,
                     icon: const Icon(Icons.login, size: 20),
-                    label: const Text('Continue with Google'),
+                    label: Text(l10n.signInWithGoogle),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       textStyle: const TextStyle(
@@ -281,14 +300,14 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                     child: Text(
                       _mode == _Mode.signIn
-                          ? "Don't have an account? Sign up"
-                          : 'Already have an account? Sign in',
+                          ? l10n.signInNoAccount
+                          : l10n.signInHaveAccount,
                     ),
                   ),
                 ),
               ] else ...[
                 Text(
-                  "Enter your email and we'll send a reset link.",
+                  l10n.signInResetPrompt,
                   style: TextStyle(
                     fontSize: 15,
                     color: colorScheme.onSurfaceVariant,
@@ -296,7 +315,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                _buildEmailField(colorScheme),
+                _buildEmailField(l10n),
                 const SizedBox(height: 20),
                 _buildFeedback(colorScheme),
                 SizedBox(
@@ -319,7 +338,7 @@ class _SignInScreenState extends State<SignInScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Send Reset Link'),
+                        : Text(l10n.signInSendResetLink),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -327,7 +346,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: TextButton.icon(
                     onPressed: _loading ? null : () => _setMode(_Mode.signIn),
                     icon: const Icon(Icons.arrow_back, size: 16),
-                    label: const Text('Back to sign in'),
+                    label: Text(l10n.signInBackToSignIn),
                   ),
                 ),
               ],
@@ -339,21 +358,21 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  Widget _buildEmailField(ColorScheme colorScheme) {
+  Widget _buildEmailField(AppLocalizations l10n) {
     return TextField(
       controller: _emailController,
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.next,
       autocorrect: false,
       decoration: InputDecoration(
-        labelText: 'Email',
+        labelText: l10n.signInEmailLabel,
         prefixIcon: const Icon(Icons.email_outlined),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
 
-  Widget _buildPasswordField(ColorScheme colorScheme) {
+  Widget _buildPasswordField(AppLocalizations l10n) {
     return TextField(
       controller: _passwordController,
       obscureText: _obscurePassword,
@@ -362,7 +381,7 @@ class _SignInScreenState extends State<SignInScreen> {
           : TextInputAction.done,
       onSubmitted: _mode == _Mode.signIn ? (_) => _submitEmail() : null,
       decoration: InputDecoration(
-        labelText: 'Password',
+        labelText: l10n.signInPasswordLabel,
         prefixIcon: const Icon(Icons.lock_outlined),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         suffixIcon: IconButton(
@@ -375,14 +394,14 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
-  Widget _buildConfirmField(ColorScheme colorScheme) {
+  Widget _buildConfirmField(AppLocalizations l10n) {
     return TextField(
       controller: _confirmController,
       obscureText: _obscureConfirm,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _submitEmail(),
       decoration: InputDecoration(
-        labelText: 'Confirm Password',
+        labelText: l10n.signInConfirmPasswordLabel,
         prefixIcon: const Icon(Icons.lock_outlined),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         suffixIcon: IconButton(

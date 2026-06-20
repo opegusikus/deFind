@@ -1,0 +1,309 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get homeTagline =>
+      'Scan any product - get its name in Ukrainian and a local equivalent.';
+
+  @override
+  String get homeCameraButton => 'Open Camera';
+
+  @override
+  String homeScansRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free scans remaining today',
+      one: '1 free scan remaining today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNoScansRemaining => 'No free scans remaining today';
+
+  @override
+  String get homeCurrentLabel => 'Now';
+
+  @override
+  String get homeHomeLabel => 'Home';
+
+  @override
+  String get homeChangeButton => 'Change';
+
+  @override
+  String get homeResetScansButton => 'Reset scan limit';
+
+  @override
+  String get homeHistoryButton => 'History';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingCancel => 'Cancel';
+
+  @override
+  String get onboardingTermsUpdatedTitle => 'Terms Updated';
+
+  @override
+  String get onboardingBeforeStartTitle => 'Before you start';
+
+  @override
+  String get onboardingTermsUpdatedBody =>
+      'Our documents have been updated. Please review and accept them.';
+
+  @override
+  String get onboardingTermsBody =>
+      'Please review the documents and accept them.';
+
+  @override
+  String get onboardingIAccept => 'I accept the ';
+
+  @override
+  String get onboardingTermsLink => 'Terms of Use';
+
+  @override
+  String get onboardingPrivacyLink => 'Privacy Policy';
+
+  @override
+  String get onboardingWhereAreYou => 'Where are you now?';
+
+  @override
+  String get onboardingLocationSubtitle =>
+      'Tell us your current location - we\'ll try to detect it automatically.';
+
+  @override
+  String get onboardingCurrentCountry => 'Current country';
+
+  @override
+  String get onboardingDetectingLocation => 'Detecting location…';
+
+  @override
+  String get onboardingLocationError => 'Could not detect - enter manually';
+
+  @override
+  String get onboardingRetry => 'Retry';
+
+  @override
+  String get onboardingStartTyping => 'Start typing…';
+
+  @override
+  String get onboardingWhatsYourHome => 'Your home country?';
+
+  @override
+  String get onboardingHomeSubtitle =>
+      'We\'ll find product analogs available there.';
+
+  @override
+  String get onboardingHomeCountry => 'Home';
+
+  @override
+  String get cameraPermissionRequired => 'Camera permission is required.';
+
+  @override
+  String get cameraNoCamerasFound => 'No cameras found on this device.';
+
+  @override
+  String get cameraError => 'Error';
+
+  @override
+  String cameraCouldNotAnalyze(String message) {
+    return 'Could not analyze image.\n\n$message';
+  }
+
+  @override
+  String get cameraCancel => 'Cancel';
+
+  @override
+  String get cameraRetry => 'Retry';
+
+  @override
+  String get cameraPickFromGallery => 'Pick from gallery';
+
+  @override
+  String get cameraQualityBlurry =>
+      'Image is blurry. Hold the phone steady and retake.';
+
+  @override
+  String get cameraQualityTooDark =>
+      'Not enough light. Move to a brighter spot.';
+
+  @override
+  String get cameraQualityTooBright =>
+      'Too much light. Avoid direct sunlight or flash.';
+
+  @override
+  String get cameraRetakePhoto => 'Retake photo';
+
+  @override
+  String get cameraUseAnyway => 'Use anyway';
+
+  @override
+  String get resultTitle => 'Result';
+
+  @override
+  String get resultAnalyzing => 'Analyzing...';
+
+  @override
+  String get resultCouldNotAnalyze => 'Could not analyze image';
+
+  @override
+  String get resultRetry => 'Retry';
+
+  @override
+  String get resultFieldProduct => 'Product';
+
+  @override
+  String get resultFieldTranslated => 'Translated';
+
+  @override
+  String get resultFieldDescription => 'Description';
+
+  @override
+  String get resultFieldAnalog => 'Local Analog';
+
+  @override
+  String get resultFeedbackCorrect => 'Correct';
+
+  @override
+  String get resultFeedbackDontKnow => 'Don\'t know';
+
+  @override
+  String get resultFeedbackWrong => 'Wrong';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLogout => 'Log out';
+
+  @override
+  String get langEnglish => 'English';
+
+  @override
+  String get langUkrainian => 'Ukrainian';
+
+  @override
+  String get langJapanese => 'Japanese';
+
+  @override
+  String get paywallTitle => 'Daily limit reached';
+
+  @override
+  String get paywallBody =>
+      'You\'ve used all 3 free scans for today.\nCome back tomorrow for 3 more, or upgrade for unlimited scans.';
+
+  @override
+  String get paywallUpgradeButton => 'Upgrade - coming soon';
+
+  @override
+  String get paywallMaybeLater => 'Maybe later';
+
+  @override
+  String get signInEmailLabel => 'Email';
+
+  @override
+  String get signInPasswordLabel => 'Password';
+
+  @override
+  String get signInConfirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get signInForgotPassword => 'Forgot password?';
+
+  @override
+  String get signInButton => 'Sign In';
+
+  @override
+  String get signUpButton => 'Create Account';
+
+  @override
+  String get signInOr => 'or';
+
+  @override
+  String get signInWithGoogle => 'Continue with Google';
+
+  @override
+  String get signInNoAccount => 'Don\'t have an account? Sign up';
+
+  @override
+  String get signInHaveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get signInResetPrompt =>
+      'Enter your email and we\'ll send a reset link.';
+
+  @override
+  String get signInSendResetLink => 'Send Reset Link';
+
+  @override
+  String get signInBackToSignIn => 'Back to sign in';
+
+  @override
+  String get signInFillAllFields => 'Please fill in all fields.';
+
+  @override
+  String get signInPasswordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String get signInPasswordTooShort =>
+      'Password must be at least 6 characters.';
+
+  @override
+  String get signInSomethingWentWrong =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get signInEnterEmail => 'Enter your email address.';
+
+  @override
+  String get signInResetSent => 'Reset link sent - check your inbox.';
+
+  @override
+  String get signInGoogleFailed => 'Google sign-in failed. Please try again.';
+
+  @override
+  String get authErrorUserNotFound => 'No account found for this email.';
+
+  @override
+  String get authErrorWrongPassword => 'Incorrect password.';
+
+  @override
+  String get authErrorInvalidCredential => 'Incorrect email or password.';
+
+  @override
+  String get authErrorEmailAlreadyInUse =>
+      'An account already exists for this email.';
+
+  @override
+  String get authErrorWeakPassword => 'Password must be at least 6 characters.';
+
+  @override
+  String get authErrorInvalidEmail => 'Please enter a valid email address.';
+
+  @override
+  String get authErrorTooManyRequests => 'Too many attempts. Try again later.';
+
+  @override
+  String get authErrorNetworkFailed => 'Check your internet connection.';
+
+  @override
+  String get authErrorUnknown => 'Something went wrong. Please try again.';
+}
