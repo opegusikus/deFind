@@ -1,7 +1,12 @@
 {
   "@@locale": "ja",
 
-  "homeTagline": "商品をスキャン - ウクライナ語の名前と現地の代替品を取得。",
+  "homeTagline": "商品をスキャンし、{homeCountry}で手に入る代替品を見つけよう。",
+  "@homeTagline": {
+    "placeholders": {
+      "homeCountry": { "type": "String" }
+    }
+  },
   "homeCameraButton": "カメラを開く",
   "homeScansRemaining": "{count, plural, other{本日残り{count}回の無料スキャン}}",
   "homeNoScansRemaining": "本日の無料スキャンはなくなりました",
@@ -45,6 +50,7 @@
   "cameraRetakePhoto": "撮り直す",
   "cameraUseAnyway": "そのまま使う",
 
+  "resultNotAProduct": "これは商品ではないようです。ラベルや包装をスキャンしてみてください。",
   "resultTitle": "結果",
   "resultAnalyzing": "分析中...",
   "resultCouldNotAnalyze": "画像を分析できませんでした",
@@ -64,6 +70,7 @@
   "langEnglish": "英語",
   "langUkrainian": "ウクライナ語",
   "langJapanese": "日本語",
+  "langPortuguese": "ポルトガル語",
 
   "paywallTitle": "本日の上限に達しました",
   "paywallBody": "本日の無料スキャン3回をすべて使い切りました。\n明日また3回使えます。または無制限プランにアップグレードしてください。",

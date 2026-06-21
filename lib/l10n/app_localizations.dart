@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
 import 'app_localizations_ja.dart';
+import 'app_localizations_pt.dart';
 import 'app_localizations_uk.dart';
 
 // ignore_for_file: type=lint
@@ -97,14 +98,15 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ja'),
+    Locale('pt'),
     Locale('uk'),
   ];
 
   /// No description provided for @homeTagline.
   ///
   /// In en, this message translates to:
-  /// **'Scan any product - get its name in Ukrainian and a local equivalent.'**
-  String get homeTagline;
+  /// **'Scan any product and find its equivalent available in {homeCountry}.'**
+  String homeTagline(String homeCountry);
 
   /// No description provided for @homeCameraButton.
   ///
@@ -346,6 +348,12 @@ abstract class AppLocalizations {
   /// **'Use anyway'**
   String get cameraUseAnyway;
 
+  /// No description provided for @resultNotAProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t look like a product. Try scanning a label or packaging.'**
+  String get resultNotAProduct;
+
   /// No description provided for @resultTitle.
   ///
   /// In en, this message translates to:
@@ -453,6 +461,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Japanese'**
   String get langJapanese;
+
+  /// No description provided for @langPortuguese.
+  ///
+  /// In en, this message translates to:
+  /// **'Portuguese'**
+  String get langPortuguese;
 
   /// No description provided for @paywallTitle.
   ///
@@ -664,7 +678,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'ja', 'uk'].contains(locale.languageCode);
+      <String>['en', 'ja', 'pt', 'uk'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -677,6 +691,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'ja':
       return AppLocalizationsJa();
+    case 'pt':
+      return AppLocalizationsPt();
     case 'uk':
       return AppLocalizationsUk();
   }

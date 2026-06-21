@@ -1,7 +1,12 @@
 {
   "@@locale": "en",
 
-  "homeTagline": "Scan any product - get its name in Ukrainian and a local equivalent.",
+  "homeTagline": "Scan any product and find its equivalent available in {homeCountry}.",
+  "@homeTagline": {
+    "placeholders": {
+      "homeCountry": { "type": "String" }
+    }
+  },
   "homeCameraButton": "Open Camera",
   "homeScansRemaining": "{count, plural, =1{1 free scan remaining today} other{{count} free scans remaining today}}",
   "@homeScansRemaining": {
@@ -55,6 +60,7 @@
   "cameraRetakePhoto": "Retake photo",
   "cameraUseAnyway": "Use anyway",
 
+  "resultNotAProduct": "This doesn't look like a product. Try scanning a label or packaging.",
   "resultTitle": "Result",
   "resultAnalyzing": "Analyzing...",
   "resultCouldNotAnalyze": "Could not analyze image",
@@ -74,6 +80,7 @@
   "langEnglish": "English",
   "langUkrainian": "Ukrainian",
   "langJapanese": "Japanese",
+  "langPortuguese": "Portuguese",
 
   "paywallTitle": "Daily limit reached",
   "paywallBody": "You've used all 3 free scans for today.\nCome back tomorrow for 3 more, or upgrade for unlimited scans.",

@@ -9,7 +9,9 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get homeTagline => '商品をスキャン - ウクライナ語の名前と現地の代替品を取得。';
+  String homeTagline(String homeCountry) {
+    return '商品をスキャンし、$homeCountryで手に入る代替品を見つけよう。';
+  }
 
   @override
   String get homeCameraButton => 'カメラを開く';
@@ -141,6 +143,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cameraUseAnyway => 'そのまま使う';
 
   @override
+  String get resultNotAProduct => 'これは商品ではないようです。ラベルや包装をスキャンしてみてください。';
+
+  @override
   String get resultTitle => '結果';
 
   @override
@@ -193,6 +198,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get langJapanese => '日本語';
+
+  @override
+  String get langPortuguese => 'ポルトガル語';
 
   @override
   String get paywallTitle => '本日の上限に達しました';

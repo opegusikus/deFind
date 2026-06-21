@@ -9,8 +9,9 @@ class AppLocalizationsUk extends AppLocalizations {
   AppLocalizationsUk([String locale = 'uk']) : super(locale);
 
   @override
-  String get homeTagline =>
-      'Сфотографуй будь-який товар - отримай назву українською та місцевий аналог.';
+  String homeTagline(String homeCountry) {
+    return 'Сфотографуй будь-який товар і знайди аналог, доступний у $homeCountry.';
+  }
 
   @override
   String get homeCameraButton => 'Відкрити камеру';
@@ -152,6 +153,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get cameraUseAnyway => 'Все одно';
 
   @override
+  String get resultNotAProduct =>
+      'Схоже, це не товар. Спробуйте сфотографувати етикетку або упаковку.';
+
+  @override
   String get resultTitle => 'Результат';
 
   @override
@@ -204,6 +209,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get langJapanese => 'Японська';
+
+  @override
+  String get langPortuguese => 'Португальська';
 
   @override
   String get paywallTitle => 'Денний ліміт вичерпано';

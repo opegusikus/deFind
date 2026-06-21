@@ -77,6 +77,7 @@ class ApiService {
 
     return ProductResult(
       id: '${DateTime.now().millisecondsSinceEpoch}',
+      isProduct: parsed['is_product'] as bool? ?? true,
       originalName: parsed['original_name'] as String? ?? 'Unknown',
       translatedName: parsed['translated_name'] as String? ?? 'Unknown',
       description: parsed['description'] as String? ?? '',

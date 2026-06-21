@@ -1,0 +1,120 @@
+{
+  "@@locale": "pt",
+
+  "homeTagline": "Escaneie qualquer produto - encontre o equivalente disponível em {homeCountry}.",
+  "@homeTagline": {
+    "placeholders": {
+      "homeCountry": { "type": "String" }
+    }
+  },
+  "homeCameraButton": "Abrir câmera",
+  "homeScansRemaining": "{count, plural, one{1 escaneamento gratuito restante hoje} other{{count} escaneamentos gratuitos restantes hoje}}",
+  "@homeScansRemaining": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeNoScansRemaining": "Nenhum escaneamento gratuito restante hoje",
+  "homeCurrentLabel": "Agora",
+  "homeHomeLabel": "Casa",
+  "homeChangeButton": "Alterar",
+  "homeResetScansButton": "Redefinir limite de escaneamentos",
+  "homeHistoryButton": "Histórico",
+
+  "onboardingContinue": "Continuar",
+  "onboardingNext": "Próximo",
+  "onboardingCancel": "Cancelar",
+  "onboardingTermsUpdatedTitle": "Termos Atualizados",
+  "onboardingBeforeStartTitle": "Antes de começar",
+  "onboardingTermsUpdatedBody": "Nossos documentos foram atualizados. Por favor, revise e aceite-os.",
+  "onboardingTermsBody": "Por favor, revise os documentos e aceite-os.",
+  "onboardingIAccept": "Eu aceito os ",
+  "onboardingTermsLink": "Termos de Uso",
+  "onboardingPrivacyLink": "Política de Privacidade",
+  "onboardingWhereAreYou": "Onde você está agora?",
+  "onboardingLocationSubtitle": "Informe sua localização atual - tentaremos detectar automaticamente.",
+  "onboardingCurrentCountry": "País atual",
+  "onboardingDetectingLocation": "Detectando localização…",
+  "onboardingLocationError": "Não foi possível detectar - insira manualmente",
+  "onboardingRetry": "Tentar novamente",
+  "onboardingStartTyping": "Comece a digitar…",
+  "onboardingWhatsYourHome": "Seu país de origem?",
+  "onboardingHomeSubtitle": "Encontraremos análogos de produtos disponíveis lá.",
+  "onboardingHomeCountry": "Casa",
+
+  "cameraPermissionRequired": "É necessária permissão de câmera.",
+  "cameraNoCamerasFound": "Nenhuma câmera encontrada neste dispositivo.",
+  "cameraError": "Erro",
+  "cameraCouldNotAnalyze": "Não foi possível analisar a imagem.\n\n{message}",
+  "@cameraCouldNotAnalyze": {
+    "placeholders": {
+      "message": { "type": "String" }
+    }
+  },
+  "cameraCancel": "Cancelar",
+  "cameraRetry": "Tentar novamente",
+  "cameraPickFromGallery": "Escolher da galeria",
+  "cameraQualityBlurry": "Imagem borrada. Segure o telefone firme e tente novamente.",
+  "cameraQualityTooDark": "Pouca luz. Vá para um lugar mais claro.",
+  "cameraQualityTooBright": "Luz excessiva. Evite luz solar direta ou flash.",
+  "cameraRetakePhoto": "Tirar nova foto",
+  "cameraUseAnyway": "Usar mesmo assim",
+
+  "resultNotAProduct": "Isso não parece ser um produto. Tente escanear uma etiqueta ou embalagem.",
+  "resultTitle": "Resultado",
+  "resultAnalyzing": "Analisando...",
+  "resultCouldNotAnalyze": "Não foi possível analisar a imagem",
+  "resultRetry": "Tentar novamente",
+  "resultFieldProduct": "Produto",
+  "resultFieldTranslated": "Tradução",
+  "resultFieldDescription": "Descrição",
+  "resultFieldAnalog": "Análogo local",
+  "resultFeedbackCorrect": "Correto",
+  "resultFeedbackDontKnow": "Não sei",
+  "resultFeedbackWrong": "Errado",
+
+  "settingsTitle": "Configurações",
+  "settingsAccount": "Conta",
+  "settingsLanguage": "Idioma",
+  "settingsLogout": "Sair",
+  "langEnglish": "Inglês",
+  "langUkrainian": "Ucraniano",
+  "langJapanese": "Japonês",
+  "langPortuguese": "Português",
+
+  "paywallTitle": "Limite diário atingido",
+  "paywallBody": "Você usou todos os 3 escaneamentos gratuitos de hoje.\nVolte amanhã para mais 3, ou atualize para escaneamentos ilimitados.",
+  "paywallUpgradeButton": "Atualizar - em breve",
+  "paywallMaybeLater": "Talvez depois",
+
+  "signInEmailLabel": "E-mail",
+  "signInPasswordLabel": "Senha",
+  "signInConfirmPasswordLabel": "Confirmar senha",
+  "signInForgotPassword": "Esqueceu a senha?",
+  "signInButton": "Entrar",
+  "signUpButton": "Criar conta",
+  "signInOr": "ou",
+  "signInWithGoogle": "Continuar com o Google",
+  "signInNoAccount": "Não tem uma conta? Cadastre-se",
+  "signInHaveAccount": "Já tem uma conta? Entre",
+  "signInResetPrompt": "Insira seu e-mail e enviaremos um link de redefinição.",
+  "signInSendResetLink": "Enviar link de redefinição",
+  "signInBackToSignIn": "Voltar ao login",
+  "signInFillAllFields": "Por favor, preencha todos os campos.",
+  "signInPasswordsDoNotMatch": "As senhas não coincidem.",
+  "signInPasswordTooShort": "A senha deve ter pelo menos 6 caracteres.",
+  "signInSomethingWentWrong": "Algo deu errado. Por favor, tente novamente.",
+  "signInEnterEmail": "Insira seu endereço de e-mail.",
+  "signInResetSent": "Link de redefinição enviado - verifique sua caixa de entrada.",
+  "signInGoogleFailed": "Falha no login com Google. Por favor, tente novamente.",
+
+  "authErrorUserNotFound": "Nenhuma conta encontrada para este e-mail.",
+  "authErrorWrongPassword": "Senha incorreta.",
+  "authErrorInvalidCredential": "E-mail ou senha incorretos.",
+  "authErrorEmailAlreadyInUse": "Já existe uma conta para este e-mail.",
+  "authErrorWeakPassword": "A senha deve ter pelo menos 6 caracteres.",
+  "authErrorInvalidEmail": "Por favor, insira um endereço de e-mail válido.",
+  "authErrorTooManyRequests": "Muitas tentativas. Tente novamente mais tarde.",
+  "authErrorNetworkFailed": "Verifique sua conexão com a internet.",
+  "authErrorUnknown": "Algo deu errado. Por favor, tente novamente."
+}

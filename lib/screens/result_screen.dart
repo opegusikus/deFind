@@ -50,8 +50,11 @@ class _ResultScreenState extends State<ResultScreen> {
     try {
       final ocrText = kOcrEnabled ? await OcrService.extractText(widget.imageFile) : '';
       final result = await ApiService.analyzeProduct(widget.imageFile, ocrText: ocrText);
-      final entry = await HistoryService.save(result, widget.imageFile);
-      await UsageService.recordScan();
+      HistoryEntry? entry;
+      if (result.isProduct) {
+        entry = await HistoryService.save(result, widget.imageFile);
+        await UsageService.recordScan();
+      }
       if (!mounted) return;
       setState(() {
         _result = result;
@@ -104,7 +107,9 @@ class _ResultScreenState extends State<ResultScreen> {
           ? _buildLoading(l10n)
           : _error != null
               ? _buildError(l10n)
-              : _buildResult(l10n),
+              : _result?.isProduct == false
+                  ? _buildNotProduct(l10n)
+                  : _buildResult(l10n),
     );
   }
 
@@ -167,6 +172,33 @@ class _ResultScreenState extends State<ResultScreen> {
             FilledButton.icon(
               onPressed: _analyze,
               icon: const Icon(Icons.refresh),
+              label: Text(l10n.resultRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotProduct(AppLocalizations l10n) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.no_photography_outlined, size: 52,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
+            const SizedBox(height: 16),
+            Text(
+              l10n.resultNotAProduct,
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 28),
+            FilledButton.icon(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.camera_alt_outlined),
               label: Text(l10n.resultRetry),
             ),
           ],

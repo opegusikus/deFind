@@ -1,7 +1,12 @@
 {
   "@@locale": "uk",
 
-  "homeTagline": "Сфотографуй будь-який товар - отримай назву українською та місцевий аналог.",
+  "homeTagline": "Сфотографуй будь-який товар і знайди аналог, доступний у {homeCountry}.",
+  "@homeTagline": {
+    "placeholders": {
+      "homeCountry": { "type": "String" }
+    }
+  },
   "homeCameraButton": "Відкрити камеру",
   "homeScansRemaining": "{count, plural, one{Залишилось {count} безкоштовне сканування на сьогодні} few{Залишилось {count} безкоштовних сканування на сьогодні} other{Залишилось {count} безкоштовних сканувань на сьогодні}}",
   "homeNoScansRemaining": "Безкоштовні скани на сьогодні вичерпано",
@@ -45,6 +50,7 @@
   "cameraRetakePhoto": "Переняти знімок",
   "cameraUseAnyway": "Все одно",
 
+  "resultNotAProduct": "Схоже, це не товар. Спробуйте сфотографувати етикетку або упаковку.",
   "resultTitle": "Результат",
   "resultAnalyzing": "Аналізуємо...",
   "resultCouldNotAnalyze": "Не вдалося проаналізувати зображення",
@@ -64,6 +70,7 @@
   "langEnglish": "Англійська",
   "langUkrainian": "Українська",
   "langJapanese": "Японська",
+  "langPortuguese": "Португальська",
 
   "paywallTitle": "Денний ліміт вичерпано",
   "paywallBody": "Ви використали всі 3 безкоштовні сканування на сьогодні.\nПовертайтесь завтра для ще 3, або оновіть план для безлімітних сканувань.",

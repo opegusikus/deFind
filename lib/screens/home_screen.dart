@@ -126,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    l10n.homeTagline,
+                    l10n.homeTagline(_homeCountry ?? l10n.homeHomeLabel),
                     style: TextStyle(
                       fontSize: 18,
                       color: colorScheme.onSurfaceVariant,
@@ -371,12 +371,13 @@ class _LanguageSelector extends StatelessWidget {
   final AppLocalizations l10n;
   const _LanguageSelector({required this.l10n});
 
-  static const _codes = ['en', 'uk', 'ja'];
+  static const _codes = ['en', 'uk', 'ja', 'pt'];
 
   String _label(AppLocalizations l10n, String code) => switch (code) {
         'en' => l10n.langEnglish,
         'uk' => l10n.langUkrainian,
         'ja' => l10n.langJapanese,
+        'pt' => l10n.langPortuguese,
         _ => code,
       };
 
