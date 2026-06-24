@@ -9,6 +9,8 @@ plugins {
 dependencies {
   implementation(platform("com.google.firebase:firebase-bom:34.14.1"))
   implementation("com.google.firebase:firebase-auth")
+  implementation("com.google.android.play:integrity:1.4.0")
+  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 }
 
 android {

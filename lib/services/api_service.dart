@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import '../main.dart';
 import '../models/product_result.dart';
+import 'integrity_service.dart';
 import 'user_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -28,6 +29,7 @@ class ApiService {
     final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
     if (idToken == null) throw Exception('Not authenticated');
 
+    final integrityToken = await IntegrityService.getToken();
     final bytes = await compute(_resizeSync, await imageFile.readAsBytes());
 
     final request = http.MultipartRequest(
@@ -37,13 +39,18 @@ class ApiService {
       ..headers['Authorization'] = 'Bearer $idToken'
       ..fields['current_country'] = currentCountry
       ..fields['home_country'] = homeCountry
-      ..fields['ui_language'] = appLocale.value?.languageCode ?? 'uk'
-      ..files.add(http.MultipartFile.fromBytes(
-        'image',
-        bytes,
-        filename: 'photo.jpg',
-        contentType: MediaType('image', 'jpeg'),
-      ));
+      ..fields['ui_language'] = appLocale.value?.languageCode ?? 'uk';
+
+    if (integrityToken != null) {
+      request.fields['integrity_token'] = integrityToken;
+    }
+
+    request.files.add(http.MultipartFile.fromBytes(
+      'image',
+      bytes,
+      filename: 'photo.jpg',
+      contentType: MediaType('image', 'jpeg'),
+    ));
 
     if (ocrText != null && ocrText.trim().length >= _kMinOcrLength) {
       request.fields['ocr_text'] = ocrText;
