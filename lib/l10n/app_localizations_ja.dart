@@ -45,6 +45,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeHistoryButton => '履歴';
 
   @override
+  String get historyEmpty => 'まだスキャンはありません';
+
+  @override
   String get onboardingContinue => '続ける';
 
   @override

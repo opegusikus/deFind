@@ -20,6 +20,7 @@
   "homeChangeButton": "Change",
   "homeResetScansButton": "Reset scan limit",
   "homeHistoryButton": "History",
+  "historyEmpty": "No scans yet",
 
   "onboardingContinue": "Continue",
   "onboardingNext": "Next",

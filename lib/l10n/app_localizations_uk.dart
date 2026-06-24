@@ -47,6 +47,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get homeHistoryButton => 'Історія';
 
   @override
+  String get historyEmpty => 'Поки немає сканувань';
+
+  @override
   String get onboardingContinue => 'Продовжити';
 
   @override

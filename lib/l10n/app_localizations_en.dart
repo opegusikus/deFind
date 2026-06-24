@@ -46,6 +46,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHistoryButton => 'History';
 
   @override
+  String get historyEmpty => 'No scans yet';
+
+  @override
   String get onboardingContinue => 'Continue';
 
   @override

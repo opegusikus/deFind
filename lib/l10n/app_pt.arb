@@ -20,6 +20,7 @@
   "homeChangeButton": "Alterar",
   "homeResetScansButton": "Redefinir limite de escaneamentos",
   "homeHistoryButton": "Histórico",
+  "historyEmpty": "Nenhuma verificação ainda",
 
   "onboardingContinue": "Continuar",
   "onboardingNext": "Próximo",

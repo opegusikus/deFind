@@ -15,6 +15,7 @@
   "homeChangeButton": "Змінити",
   "homeResetScansButton": "Reset scan limit",
   "homeHistoryButton": "Історія",
+  "historyEmpty": "Поки немає сканувань",
 
   "onboardingContinue": "Продовжити",
   "onboardingNext": "Далі",

@@ -485,7 +485,7 @@ class _HistorySheet extends StatelessWidget {
               child: entries.isEmpty
                   ? Center(
                       child: Text(
-                        'No scans yet',
+                        l10n.historyEmpty,
                         style: TextStyle(color: colorScheme.onSurfaceVariant),
                       ),
                     )

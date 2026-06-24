@@ -156,6 +156,12 @@ abstract class AppLocalizations {
   /// **'History'**
   String get homeHistoryButton;
 
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No scans yet'**
+  String get historyEmpty;
+
   /// No description provided for @onboardingContinue.
   ///
   /// In en, this message translates to:

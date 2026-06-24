@@ -15,6 +15,7 @@
   "homeChangeButton": "変更",
   "homeResetScansButton": "スキャン制限をリセット",
   "homeHistoryButton": "履歴",
+  "historyEmpty": "まだスキャンはありません",
 
   "onboardingContinue": "続ける",
   "onboardingNext": "次へ",
