@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../services/history_service.dart';
 import '../services/usage_service.dart';
 import '../services/user_preferences.dart';
+import '../utils/country_names.dart';
 import '../widgets/paywall_sheet.dart';
 import 'camera_screen.dart';
 import 'onboarding_screen.dart';
@@ -93,6 +94,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final localizedMap = buildLocalizedCountryMap(l10n);
+    final currentDisplay = _currentCountry != null
+        ? (localizedMap[_currentCountry] ?? _currentCountry)
+        : null;
+    final homeDisplay = _homeCountry != null
+        ? (localizedMap[_homeCountry] ?? _homeCountry)
+        : null;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -127,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    l10n.homeTagline(_homeCountry ?? l10n.homeHomeLabel),
+                    l10n.homeTagline(homeDisplay ?? l10n.homeHomeLabel),
                     style: TextStyle(
                       fontSize: 18,
                       color: colorScheme.onSurfaceVariant,
@@ -184,14 +192,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                             _CountryRow(
                               icon: Icons.location_on_outlined,
                               label: l10n.homeCurrentLabel,
-                              country: _currentCountry,
+                              country: currentDisplay,
                               colorScheme: colorScheme,
                             ),
                             const SizedBox(height: 2),
                             _CountryRow(
                               icon: Icons.home_outlined,
                               label: l10n.homeHomeLabel,
-                              country: _homeCountry,
+                              country: homeDisplay,
                               colorScheme: colorScheme,
                             ),
                           ],

@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import '../main.dart';
 import '../models/product_result.dart';
+import '../utils/country_names.dart';
 import 'integrity_service.dart';
 import 'user_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -21,10 +22,10 @@ class ApiService {
     File imageFile, {
     String? ocrText,
   }) async {
-    final currentCountry =
-        await UserPreferences.getCurrentCountry() ?? 'Ukraine';
-    final homeCountry =
-        await UserPreferences.getHomeCountry() ?? currentCountry;
+    final currentIso = await UserPreferences.getCurrentCountry() ?? 'UA';
+    final homeIso = await UserPreferences.getHomeCountry() ?? currentIso;
+    final currentCountry = kIsoToCountry[currentIso] ?? currentIso;
+    final homeCountry = kIsoToCountry[homeIso] ?? homeIso;
 
     final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
     if (idToken == null) throw Exception('Not authenticated');
