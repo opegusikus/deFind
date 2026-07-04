@@ -1,0 +1,58 @@
+import '../l10n/app_localizations.dart';
+
+// ISO 3166-1 alpha-2 → English country name.
+// Used by ApiService to send an English name to the backend regardless of
+// the app's current locale.
+const Map<String, String> kIsoToCountry = {
+  'AF': 'Afghanistan', 'AL': 'Albania', 'DZ': 'Algeria', 'AR': 'Argentina',
+  'AM': 'Armenia', 'AU': 'Australia', 'AT': 'Austria', 'AZ': 'Azerbaijan',
+  'BY': 'Belarus', 'BE': 'Belgium', 'BO': 'Bolivia', 'BA': 'Bosnia and Herzegovina',
+  'BR': 'Brazil', 'BG': 'Bulgaria', 'CA': 'Canada', 'CL': 'Chile',
+  'CN': 'China', 'CO': 'Colombia', 'HR': 'Croatia', 'CZ': 'Czech Republic',
+  'DK': 'Denmark', 'EC': 'Ecuador', 'EG': 'Egypt', 'EE': 'Estonia',
+  'ET': 'Ethiopia', 'FI': 'Finland', 'FR': 'France', 'GE': 'Georgia',
+  'DE': 'Germany', 'GH': 'Ghana', 'GR': 'Greece', 'HU': 'Hungary',
+  'IN': 'India', 'ID': 'Indonesia', 'IR': 'Iran', 'IQ': 'Iraq',
+  'IE': 'Ireland', 'IL': 'Israel', 'IT': 'Italy', 'JP': 'Japan',
+  'JO': 'Jordan', 'KZ': 'Kazakhstan', 'KE': 'Kenya', 'LV': 'Latvia',
+  'LT': 'Lithuania', 'LU': 'Luxembourg', 'MY': 'Malaysia', 'MX': 'Mexico',
+  'MD': 'Moldova', 'MA': 'Morocco', 'NL': 'Netherlands', 'NZ': 'New Zealand',
+  'NG': 'Nigeria', 'NO': 'Norway', 'PK': 'Pakistan', 'PE': 'Peru',
+  'PH': 'Philippines', 'PL': 'Poland', 'PT': 'Portugal', 'RO': 'Romania',
+  'RU': 'Russia', 'SA': 'Saudi Arabia', 'RS': 'Serbia', 'SG': 'Singapore',
+  'SK': 'Slovakia', 'SI': 'Slovenia', 'ZA': 'South Africa', 'KR': 'South Korea',
+  'ES': 'Spain', 'SE': 'Sweden', 'CH': 'Switzerland', 'TW': 'Taiwan',
+  'TH': 'Thailand', 'TR': 'Turkey', 'UA': 'Ukraine', 'AE': 'United Arab Emirates',
+  'GB': 'United Kingdom', 'US': 'United States', 'UZ': 'Uzbekistan',
+  'VE': 'Venezuela', 'VN': 'Vietnam',
+};
+
+Map<String, String> buildLocalizedCountryMap(AppLocalizations l10n) => {
+  'AF': l10n.countryAF, 'AL': l10n.countryAL, 'DZ': l10n.countryDZ,
+  'AR': l10n.countryAR, 'AM': l10n.countryAM, 'AU': l10n.countryAU,
+  'AT': l10n.countryAT, 'AZ': l10n.countryAZ, 'BY': l10n.countryBY,
+  'BE': l10n.countryBE, 'BO': l10n.countryBO, 'BA': l10n.countryBA,
+  'BR': l10n.countryBR, 'BG': l10n.countryBG, 'CA': l10n.countryCA,
+  'CL': l10n.countryCL, 'CN': l10n.countryCN, 'CO': l10n.countryCO,
+  'HR': l10n.countryHR, 'CZ': l10n.countryCZ, 'DK': l10n.countryDK,
+  'EC': l10n.countryEC, 'EG': l10n.countryEG, 'EE': l10n.countryEE,
+  'ET': l10n.countryET, 'FI': l10n.countryFI, 'FR': l10n.countryFR,
+  'GE': l10n.countryGE, 'DE': l10n.countryDE, 'GH': l10n.countryGH,
+  'GR': l10n.countryGR, 'HU': l10n.countryHU, 'IN': l10n.countryIN,
+  'ID': l10n.countryID, 'IR': l10n.countryIR, 'IQ': l10n.countryIQ,
+  'IE': l10n.countryIE, 'IL': l10n.countryIL, 'IT': l10n.countryIT,
+  'JP': l10n.countryJP, 'JO': l10n.countryJO, 'KZ': l10n.countryKZ,
+  'KE': l10n.countryKE, 'LV': l10n.countryLV, 'LT': l10n.countryLT,
+  'LU': l10n.countryLU, 'MY': l10n.countryMY, 'MX': l10n.countryMX,
+  'MD': l10n.countryMD, 'MA': l10n.countryMA, 'NL': l10n.countryNL,
+  'NZ': l10n.countryNZ, 'NG': l10n.countryNG, 'NO': l10n.countryNO,
+  'PK': l10n.countryPK, 'PE': l10n.countryPE, 'PH': l10n.countryPH,
+  'PL': l10n.countryPL, 'PT': l10n.countryPT, 'RO': l10n.countryRO,
+  'RU': l10n.countryRU, 'SA': l10n.countrySA, 'RS': l10n.countryRS,
+  'SG': l10n.countrySG, 'SK': l10n.countrySK, 'SI': l10n.countrySI,
+  'ZA': l10n.countryZA, 'KR': l10n.countryKR, 'ES': l10n.countryES,
+  'SE': l10n.countrySE, 'CH': l10n.countryCH, 'TW': l10n.countryTW,
+  'TH': l10n.countryTH, 'TR': l10n.countryTR, 'UA': l10n.countryUA,
+  'AE': l10n.countryAE, 'GB': l10n.countryGB, 'US': l10n.countryUS,
+  'UZ': l10n.countryUZ, 'VE': l10n.countryVE, 'VN': l10n.countryVN,
+};

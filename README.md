@@ -1,8 +1,16 @@
 # deFind
 
-A Flutter app that uses AI to identify products from photos and translate their names into Ukrainian, along with local Ukrainian market alternatives.
+A Flutter app for travellers. Point the camera at any product — deFind identifies it, translates the name into your language, and suggests an equivalent available back home.
 
-Point the camera at any product — deFind sends the image to Claude (Anthropic) and returns the product name, a Ukrainian translation, a short description, and a suggested local analog.
+Built for tourists abroad (e.g. visiting Japan) who encounter unfamiliar products and want to know what they are and whether something similar exists in their home country.
+
+## Features
+
+- Scan any product label or packaging with the camera or gallery
+- AI-powered identification via Claude (Anthropic)
+- Returns product name, translated name, description, and a local analog suggestion
+- Supports English, Ukrainian, Japanese, and Portuguese UI
+- 3 free scans per day per account
 
 ## Install
 
@@ -10,15 +18,10 @@ Point the camera at any product — deFind sends the image to Claude (Anthropic)
    ```bash
    flutter pub get
    ```
-2. Create a `.env` file in the project root:
-   ```
-   ANTHROPIC_API_KEY=your_key_here
-   ```
+2. Create a `.env` file in the project root — see the backend repo for the required variables.
 
 ## Run
 
 ```bash
 flutter run
 ```
-
-Toggle **Mock mode** on the home screen to skip API calls and use a fake result during development.

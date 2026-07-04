@@ -58,6 +58,14 @@ class HistoryService {
     await entry.delete();
   }
 
+  static Future<void> clearAll() async {
+    for (final entry in _box.values.toList()) {
+      final file = File(entry.imagePath);
+      if (await file.exists()) await file.delete();
+    }
+    await _box.clear();
+  }
+
   static Uint8List _makeThumbnail(Uint8List bytes) {
     const size = 300;
     final decoded = img.decodeImage(bytes);

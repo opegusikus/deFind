@@ -194,6 +194,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLogout => 'ログアウト';
 
   @override
+  String get settingsDeleteAccount => 'アカウント削除';
+
+  @override
+  String get deleteAccountTitle => 'アカウント削除';
+
+  @override
+  String get deleteAccountBody => 'アカウントとすべてのスキャン履歴が完全に削除されます。この操作は取り消せません。';
+
+  @override
+  String get deleteAccountPasswordLabel => 'パスワード';
+
+  @override
+  String get deleteAccountConfirm => '削除';
+
+  @override
   String get langEnglish => '英語';
 
   @override
@@ -304,4 +319,247 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authErrorUnknown => 'エラーが発生しました。もう一度お試しください。';
+
+  @override
+  String get countryAF => 'アフガニスタン';
+
+  @override
+  String get countryAL => 'アルバニア';
+
+  @override
+  String get countryDZ => 'アルジェリア';
+
+  @override
+  String get countryAR => 'アルゼンチン';
+
+  @override
+  String get countryAM => 'アルメニア';
+
+  @override
+  String get countryAU => 'オーストラリア';
+
+  @override
+  String get countryAT => 'オーストリア';
+
+  @override
+  String get countryAZ => 'アゼルバイジャン';
+
+  @override
+  String get countryBY => 'ベラルーシ';
+
+  @override
+  String get countryBE => 'ベルギー';
+
+  @override
+  String get countryBO => 'ボリビア';
+
+  @override
+  String get countryBA => 'ボスニア・ヘルツェゴビナ';
+
+  @override
+  String get countryBR => 'ブラジル';
+
+  @override
+  String get countryBG => 'ブルガリア';
+
+  @override
+  String get countryCA => 'カナダ';
+
+  @override
+  String get countryCL => 'チリ';
+
+  @override
+  String get countryCN => '中国';
+
+  @override
+  String get countryCO => 'コロンビア';
+
+  @override
+  String get countryHR => 'クロアチア';
+
+  @override
+  String get countryCZ => 'チェコ';
+
+  @override
+  String get countryDK => 'デンマーク';
+
+  @override
+  String get countryEC => 'エクアドル';
+
+  @override
+  String get countryEG => 'エジプト';
+
+  @override
+  String get countryEE => 'エストニア';
+
+  @override
+  String get countryET => 'エチオピア';
+
+  @override
+  String get countryFI => 'フィンランド';
+
+  @override
+  String get countryFR => 'フランス';
+
+  @override
+  String get countryGE => 'ジョージア';
+
+  @override
+  String get countryDE => 'ドイツ';
+
+  @override
+  String get countryGH => 'ガーナ';
+
+  @override
+  String get countryGR => 'ギリシャ';
+
+  @override
+  String get countryHU => 'ハンガリー';
+
+  @override
+  String get countryIN => 'インド';
+
+  @override
+  String get countryID => 'インドネシア';
+
+  @override
+  String get countryIR => 'イラン';
+
+  @override
+  String get countryIQ => 'イラク';
+
+  @override
+  String get countryIE => 'アイルランド';
+
+  @override
+  String get countryIL => 'イスラエル';
+
+  @override
+  String get countryIT => 'イタリア';
+
+  @override
+  String get countryJP => '日本';
+
+  @override
+  String get countryJO => 'ヨルダン';
+
+  @override
+  String get countryKZ => 'カザフスタン';
+
+  @override
+  String get countryKE => 'ケニア';
+
+  @override
+  String get countryLV => 'ラトビア';
+
+  @override
+  String get countryLT => 'リトアニア';
+
+  @override
+  String get countryLU => 'ルクセンブルク';
+
+  @override
+  String get countryMY => 'マレーシア';
+
+  @override
+  String get countryMX => 'メキシコ';
+
+  @override
+  String get countryMD => 'モルドバ';
+
+  @override
+  String get countryMA => 'モロッコ';
+
+  @override
+  String get countryNL => 'オランダ';
+
+  @override
+  String get countryNZ => 'ニュージーランド';
+
+  @override
+  String get countryNG => 'ナイジェリア';
+
+  @override
+  String get countryNO => 'ノルウェー';
+
+  @override
+  String get countryPK => 'パキスタン';
+
+  @override
+  String get countryPE => 'ペルー';
+
+  @override
+  String get countryPH => 'フィリピン';
+
+  @override
+  String get countryPL => 'ポーランド';
+
+  @override
+  String get countryPT => 'ポルトガル';
+
+  @override
+  String get countryRO => 'ルーマニア';
+
+  @override
+  String get countryRU => 'ロシア';
+
+  @override
+  String get countrySA => 'サウジアラビア';
+
+  @override
+  String get countryRS => 'セルビア';
+
+  @override
+  String get countrySG => 'シンガポール';
+
+  @override
+  String get countrySK => 'スロバキア';
+
+  @override
+  String get countrySI => 'スロベニア';
+
+  @override
+  String get countryZA => '南アフリカ';
+
+  @override
+  String get countryKR => '韓国';
+
+  @override
+  String get countryES => 'スペイン';
+
+  @override
+  String get countrySE => 'スウェーデン';
+
+  @override
+  String get countryCH => 'スイス';
+
+  @override
+  String get countryTW => '台湾';
+
+  @override
+  String get countryTH => 'タイ';
+
+  @override
+  String get countryTR => 'トルコ';
+
+  @override
+  String get countryUA => 'ウクライナ';
+
+  @override
+  String get countryAE => 'アラブ首長国連邦';
+
+  @override
+  String get countryGB => 'イギリス';
+
+  @override
+  String get countryUS => 'アメリカ合衆国';
+
+  @override
+  String get countryUZ => 'ウズベキスタン';
+
+  @override
+  String get countryVE => 'ベネズエラ';
+
+  @override
+  String get countryVN => 'ベトナム';
 }

@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../main.dart';
 import '../models/history_entry.dart';
+import '../services/auth_service.dart';
 import '../services/history_service.dart';
 import '../services/usage_service.dart';
 import '../services/user_preferences.dart';
+import '../utils/country_names.dart';
 import '../widgets/paywall_sheet.dart';
 import 'camera_screen.dart';
 import 'onboarding_screen.dart';
@@ -92,6 +94,13 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final localizedMap = buildLocalizedCountryMap(l10n);
+    final currentDisplay = _currentCountry != null
+        ? (localizedMap[_currentCountry] ?? _currentCountry)
+        : null;
+    final homeDisplay = _homeCountry != null
+        ? (localizedMap[_homeCountry] ?? _homeCountry)
+        : null;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -126,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    l10n.homeTagline(_homeCountry ?? l10n.homeHomeLabel),
+                    l10n.homeTagline(homeDisplay ?? l10n.homeHomeLabel),
                     style: TextStyle(
                       fontSize: 18,
                       color: colorScheme.onSurfaceVariant,
@@ -183,14 +192,14 @@ class _HomeScreenState extends State<HomeScreen> with RouteAware {
                             _CountryRow(
                               icon: Icons.location_on_outlined,
                               label: l10n.homeCurrentLabel,
-                              country: _currentCountry,
+                              country: currentDisplay,
                               colorScheme: colorScheme,
                             ),
                             const SizedBox(height: 2),
                             _CountryRow(
                               icon: Icons.home_outlined,
                               label: l10n.homeHomeLabel,
-                              country: _homeCountry,
+                              country: homeDisplay,
                               colorScheme: colorScheme,
                             ),
                           ],
@@ -343,6 +352,20 @@ class _SettingsDrawer extends StatelessWidget {
             const Spacer(),
             const Divider(height: 1),
             ListTile(
+              leading: Icon(Icons.delete_outline, color: colorScheme.error),
+              title: Text(
+                l10n.settingsDeleteAccount,
+                style: TextStyle(color: colorScheme.error),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                showDialog<void>(
+                  context: context,
+                  builder: (_) => const _DeleteAccountDialog(),
+                );
+              },
+            ),
+            ListTile(
               leading: Icon(Icons.logout, color: colorScheme.error),
               title: Text(
                 l10n.settingsLogout,
@@ -363,6 +386,132 @@ class _SettingsDrawer extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passwordController = TextEditingController();
+  bool _loading = false;
+  bool _obscure = true;
+  String? _error;
+  late final bool _isGoogleUser;
+
+  @override
+  void initState() {
+    super.initState();
+    final providers = FirebaseAuth.instance.currentUser?.providerData
+            .map((p) => p.providerId)
+            .toList() ??
+        [];
+    _isGoogleUser = providers.contains('google.com');
+  }
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await AuthService.deleteAccount(
+        password: _isGoogleUser ? null : _passwordController.text,
+      );
+      await HistoryService.clearAll();
+      await UserPreferences.clear();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const SignInScreen()),
+        (_) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      setState(() {
+        _loading = false;
+        _error = _mapError(e);
+      });
+    } catch (e) {
+      if (e.toString().contains('cancelled')) {
+        setState(() => _loading = false);
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _error = context.l10n.authErrorUnknown;
+      });
+    }
+  }
+
+  String _mapError(FirebaseAuthException e) {
+    final l10n = context.l10n;
+    return switch (e.code) {
+      'wrong-password' || 'invalid-credential' => l10n.authErrorWrongPassword,
+      'network-request-failed' => l10n.authErrorNetworkFailed,
+      'too-many-requests' => l10n.authErrorTooManyRequests,
+      _ => l10n.authErrorUnknown,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(l10n.deleteAccountTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.deleteAccountBody),
+          if (!_isGoogleUser) ...[
+            const SizedBox(height: 16),
+            TextField(
+              controller: _passwordController,
+              obscureText: _obscure,
+              decoration: InputDecoration(
+                labelText: l10n.deleteAccountPasswordLabel,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                suffixIcon: IconButton(
+                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(_error!, style: TextStyle(color: colorScheme.error, fontSize: 13)),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context),
+          child: Text(l10n.onboardingCancel),
+        ),
+        FilledButton(
+          onPressed: _loading ? null : _confirm,
+          style: FilledButton.styleFrom(backgroundColor: colorScheme.error),
+          child: _loading
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              : Text(l10n.deleteAccountConfirm),
+        ),
+      ],
     );
   }
 }

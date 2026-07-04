@@ -1,25 +1,10 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import '../l10n/l10n.dart';
 import '../services/user_preferences.dart';
+import '../utils/country_names.dart';
 import 'home_screen.dart';
-
-const List<String> kCountries = [
-  'Afghanistan', 'Albania', 'Algeria', 'Argentina', 'Armenia', 'Australia',
-  'Austria', 'Azerbaijan', 'Belarus', 'Belgium', 'Bolivia', 'Bosnia and Herzegovina',
-  'Brazil', 'Bulgaria', 'Canada', 'Chile', 'China', 'Colombia', 'Croatia',
-  'Czech Republic', 'Denmark', 'Ecuador', 'Egypt', 'Estonia', 'Ethiopia',
-  'Finland', 'France', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Hungary',
-  'India', 'Indonesia', 'Iran', 'Iraq', 'Ireland', 'Israel', 'Italy',
-  'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Latvia', 'Lithuania', 'Luxembourg',
-  'Malaysia', 'Mexico', 'Moldova', 'Morocco', 'Netherlands', 'New Zealand',
-  'Nigeria', 'Norway', 'Pakistan', 'Peru', 'Philippines', 'Poland', 'Portugal',
-  'Romania', 'Russia', 'Saudi Arabia', 'Serbia', 'Singapore', 'Slovakia',
-  'Slovenia', 'South Africa', 'South Korea', 'Spain', 'Sweden', 'Switzerland',
-  'Taiwan', 'Thailand', 'Turkey', 'Ukraine', 'United Arab Emirates',
-  'United Kingdom', 'United States', 'Uzbekistan', 'Venezuela', 'Vietnam',
-];
 
 class OnboardingScreen extends StatefulWidget {
   /// Editing existing location settings - skips the terms page.
@@ -41,6 +26,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late int _step;
   late final PageController _pageController;
 
+  // ISO 3166-1 alpha-2 codes, e.g. "JP", "UA". Null until selected.
   String? _selectedCurrent;
   String? _selectedHome;
   bool _detecting = false;
@@ -50,6 +36,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   bool _termsAccepted = false;
   bool _privacyAccepted = false;
+
+  // Rebuilt whenever the locale changes.
+  Map<String, String> _localizedMap = const {};
 
   // Step layout:
   //   0 - Terms & Privacy  (skipped when allowSkip)
@@ -78,6 +67,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _localizedMap = buildLocalizedCountryMap(context.l10n);
+  }
+
+  @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
@@ -101,25 +96,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _detectCurrentCountry() async {
     try {
-      final response = await http
-          .get(Uri.parse('https://ipapi.co/json/'))
-          .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final name = data['country_name'] as String?;
-        if (name != null) {
-          final matched = kCountries.firstWhere(
-            (c) => c.toLowerCase() == name.toLowerCase(),
-            orElse: () => '',
-          );
-          if (matched.isNotEmpty && mounted) {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        debugPrint('[location] permission denied: $permission');
+      } else {
+        final position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.low,
+            timeLimit: Duration(seconds: 30),
+          ),
+        );
+        debugPrint('[location] lat=${position.latitude} lng=${position.longitude}');
+        final placemarks = await placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        );
+        final iso = placemarks.firstOrNull?.isoCountryCode;
+        debugPrint('[location] iso=$iso');
+        if (iso != null && _localizedMap.containsKey(iso)) {
+          debugPrint('[location] country=${_localizedMap[iso]}');
+          if (mounted) {
             setState(() => _detecting = false);
-            _setCountry(matched, isCurrent: true);
+            _setCountry(iso, isCurrent: true);
             return;
           }
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[location] error: $e');
+    }
     if (mounted) {
       setState(() {
         _detecting = false;
@@ -128,19 +137,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  void _setCountry(String country, {required bool isCurrent}) {
+  void _setCountry(String iso, {required bool isCurrent}) {
     setState(() {
       if (isCurrent) {
-        _selectedCurrent = country;
+        _selectedCurrent = iso;
       } else {
-        _selectedHome = country;
+        _selectedHome = iso;
       }
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final display = _localizedMap[iso] ?? iso;
       if (isCurrent) {
-        _currentFieldController?.text = country;
+        _currentFieldController?.text = display;
       } else {
-        _homeFieldController?.text = country;
+        _homeFieldController?.text = display;
       }
     });
   }
@@ -445,7 +455,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             enabled: !_detecting,
             initialValue: _selectedCurrent,
             onControllerReady: (c) => _currentFieldController = c,
-            onSelected: (v) => setState(() => _selectedCurrent = v),
+            onSelected: (iso) => _setCountry(iso, isCurrent: true),
             onTextChanged: (_) => setState(() => _selectedCurrent = null),
           ),
           const SizedBox(height: 12),
@@ -539,7 +549,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             icon: Icons.home_outlined,
             initialValue: _selectedHome,
             onControllerReady: (c) => _homeFieldController = c,
-            onSelected: (v) => setState(() => _selectedHome = v),
+            onSelected: (iso) => _setCountry(iso, isCurrent: false),
             onTextChanged: (_) => setState(() => _selectedHome = null),
           ),
         ],
@@ -557,10 +567,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     String? initialValue,
   }) {
     return Autocomplete<String>(
+      displayStringForOption: (iso) => _localizedMap[iso] ?? iso,
       optionsBuilder: (value) {
-        if (value.text.isEmpty) return kCountries;
-        return kCountries.where(
-          (c) => c.toLowerCase().contains(value.text.toLowerCase()),
+        final query = value.text.toLowerCase();
+        if (query.isEmpty) return _localizedMap.keys;
+        return _localizedMap.keys.where(
+          (iso) => (_localizedMap[iso] ?? iso).toLowerCase().contains(query),
         );
       },
       onSelected: onSelected,
@@ -568,7 +580,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         onControllerReady(controller);
         if (initialValue != null && controller.text.isEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (controller.text.isEmpty) controller.text = initialValue;
+            if (controller.text.isEmpty) {
+              controller.text = _localizedMap[initialValue] ?? initialValue;
+            }
           });
         }
         return TextField(
@@ -584,7 +598,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             prefixIcon: Icon(icon),
           ),
           onChanged: (v) {
-            if (!kCountries.contains(v)) onTextChanged(v);
+            if (!_localizedMap.containsValue(v)) onTextChanged(v);
           },
         );
       },
@@ -601,10 +615,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 shrinkWrap: true,
                 itemCount: options.length,
                 itemBuilder: (_, index) {
-                  final option = options.elementAt(index);
+                  final iso = options.elementAt(index);
                   return ListTile(
-                    title: Text(option),
-                    onTap: () => onSelected(option),
+                    title: Text(_localizedMap[iso] ?? iso),
+                    onTap: () => onSelected(iso),
                   );
                 },
               ),
