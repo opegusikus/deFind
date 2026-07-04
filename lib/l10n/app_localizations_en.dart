@@ -203,6 +203,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLogout => 'Log out';
 
   @override
+  String get settingsDeleteAccount => 'Delete Account';
+
+  @override
+  String get deleteAccountTitle => 'Delete Account';
+
+  @override
+  String get deleteAccountBody =>
+      'This will permanently delete your account and all scan history. This action cannot be undone.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Password';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
   String get langEnglish => 'English';
 
   @override

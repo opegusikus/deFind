@@ -59,4 +59,9 @@ class UserPreferences {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyLocale, languageCode);
   }
+
+  static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+  }
 }

@@ -205,6 +205,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsLogout => 'Sair';
 
   @override
+  String get settingsDeleteAccount => 'Excluir conta';
+
+  @override
+  String get deleteAccountTitle => 'Excluir conta';
+
+  @override
+  String get deleteAccountBody =>
+      'Isso excluirá permanentemente sua conta e todo o histórico de digitalização. Esta ação não pode ser desfeita.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Senha';
+
+  @override
+  String get deleteAccountConfirm => 'Excluir';
+
+  @override
   String get langEnglish => 'Inglês';
 
   @override

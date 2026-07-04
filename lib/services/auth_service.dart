@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -46,6 +47,36 @@ class AuthService {
 
   static Future<String?> getIdToken() async {
     return _auth.currentUser?.getIdToken();
+  }
+
+  static Future<void> deleteAccount({String? password}) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final providers = user.providerData.map((p) => p.providerId).toList();
+
+    if (providers.contains('google.com')) {
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) throw Exception('cancelled');
+      final googleAuth = await googleUser.authentication;
+      await user.reauthenticateWithCredential(
+        GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        ),
+      );
+    } else if (providers.contains('password')) {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password!),
+      );
+    }
+
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).delete();
+    await user.delete();
+
+    if (providers.contains('google.com')) {
+      await _googleSignIn.disconnect();
+    }
   }
 
   static String authError(FirebaseAuthException e) {

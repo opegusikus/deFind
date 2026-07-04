@@ -205,6 +205,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get settingsLogout => 'Вийти';
 
   @override
+  String get settingsDeleteAccount => 'Видалити акаунт';
+
+  @override
+  String get deleteAccountTitle => 'Видалити акаунт';
+
+  @override
+  String get deleteAccountBody =>
+      'Ваш акаунт і всю історію сканувань буде видалено назавжди. Цю дію неможливо скасувати.';
+
+  @override
+  String get deleteAccountPasswordLabel => 'Пароль';
+
+  @override
+  String get deleteAccountConfirm => 'Видалити';
+
+  @override
   String get langEnglish => 'Англійська';
 
   @override

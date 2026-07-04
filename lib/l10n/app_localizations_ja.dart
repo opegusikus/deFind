@@ -194,6 +194,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsLogout => 'ログアウト';
 
   @override
+  String get settingsDeleteAccount => 'アカウント削除';
+
+  @override
+  String get deleteAccountTitle => 'アカウント削除';
+
+  @override
+  String get deleteAccountBody => 'アカウントとすべてのスキャン履歴が完全に削除されます。この操作は取り消せません。';
+
+  @override
+  String get deleteAccountPasswordLabel => 'パスワード';
+
+  @override
+  String get deleteAccountConfirm => '削除';
+
+  @override
   String get langEnglish => '英語';
 
   @override
