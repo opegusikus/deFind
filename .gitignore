@@ -50,3 +50,6 @@ android/app/google-services.json
 # Environment secrets
 .env
 
+/docs
+
+CLAUDE.md

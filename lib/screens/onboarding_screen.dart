@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/l10n.dart';
 import '../services/user_preferences.dart';
 import '../utils/country_names.dart';
@@ -364,6 +366,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onChanged: (v) => setState(() => _termsAccepted = v ?? false),
             label: l10n.onboardingIAccept,
             linkText: l10n.onboardingTermsLink,
+            urlEnvKey: 'TERMS_URL',
             colorScheme: colorScheme,
           ),
           const SizedBox(height: 8),
@@ -372,6 +375,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onChanged: (v) => setState(() => _privacyAccepted = v ?? false),
             label: l10n.onboardingIAccept,
             linkText: l10n.onboardingPrivacyLink,
+            urlEnvKey: 'PRIVACY_URL',
             colorScheme: colorScheme,
           ),
         ],
@@ -384,6 +388,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     required void Function(bool?) onChanged,
     required String label,
     required String linkText,
+    required String urlEnvKey,
     required ColorScheme colorScheme,
   }) {
     return Row(
@@ -405,9 +410,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 style: TextStyle(fontSize: 15, color: colorScheme.onSurface),
               ),
               GestureDetector(
-                onTap: () {
-                  // TODO: open link
-                },
+                onTap: () => _openUrl(urlEnvKey),
                 child: Text(
                   linkText,
                   style: TextStyle(
@@ -423,6 +426,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       ],
     );
+  }
+
+  Future<void> _openUrl(String envKey) async {
+    final raw = dotenv.maybeGet(envKey);
+    if (raw == null || raw.isEmpty || raw == 'https://') return;
+    final uri = Uri.tryParse(raw);
+    if (uri == null) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Widget _buildStepLocation(ColorScheme colorScheme, AppLocalizations l10n) {
