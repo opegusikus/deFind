@@ -535,7 +535,7 @@ class _LanguageSelector extends StatelessWidget {
     return ValueListenableBuilder<Locale?>(
       valueListenable: appLocale,
       builder: (context, locale, _) {
-        final currentCode = locale?.languageCode ?? 'en';
+        final currentCode = locale?.languageCode ?? Localizations.localeOf(context).languageCode;
         return ListTile(
           leading: const Icon(Icons.language),
           title: Text(l10n.settingsLanguage),

@@ -29,14 +29,14 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_controller == null || !_controller!.value.isInitialized) return;
     if (state == AppLifecycleState.inactive) {
+      if (_controller == null || !_controller!.value.isInitialized) return;
       _controller?.dispose();
       setState(() {
         _controller = null;
         _isInitialized = false;
       });
-    } else if (state == AppLifecycleState.resumed) {
+    } else if (state == AppLifecycleState.resumed && !_isInitialized) {
       _initCamera();
     }
   }
