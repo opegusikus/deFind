@@ -73,6 +73,7 @@
   "resultFeedbackCorrect": "Correct",
   "resultFeedbackDontKnow": "Don't know",
   "resultFeedbackWrong": "Wrong",
+  "resultFeedbackDisclosure": "Your photo and this result are sent to deFind to help improve accuracy. Kept for 3 months.",
 
   "settingsTitle": "Settings",
   "settingsAccount": "Account",

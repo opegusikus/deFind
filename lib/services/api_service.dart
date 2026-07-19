@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image/image.dart' as img;
-import 'package:path_provider/path_provider.dart';
 import '../main.dart';
 import '../models/product_result.dart';
 import '../utils/country_names.dart';
@@ -14,6 +13,11 @@ import 'user_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 const int _kMinOcrLength = 20;
+
+/// Thrown when the backend rejects a scan with HTTP 429 (daily limit).
+class ScanLimitException implements Exception {
+  const ScanLimitException();
+}
 
 final String _kBaseUrl = dotenv.get('SERVER_ADDRESS', fallback: 'http://localhost:3000');
 
@@ -40,7 +44,10 @@ class ApiService {
       ..headers['Authorization'] = 'Bearer $idToken'
       ..fields['current_country'] = currentCountry
       ..fields['home_country'] = homeCountry
-      ..fields['ui_language'] = appLocale.value?.languageCode ?? 'uk';
+      // Fall back to the device language when the user hasn't explicitly
+      // picked one in-app (appLocale stays null in that case).
+      ..fields['ui_language'] = appLocale.value?.languageCode ??
+          PlatformDispatcher.instance.locale.languageCode;
 
     if (integrityToken != null) {
       request.fields['integrity_token'] = integrityToken;
@@ -65,6 +72,9 @@ class ApiService {
   }
 
   static ProductResult _parseResponse(http.Response response) {
+    if (response.statusCode == 429) {
+      throw const ScanLimitException();
+    }
     if (response.statusCode != 200) {
       throw HttpException(
           'Server error ${response.statusCode}: ${response.body}');
@@ -93,40 +103,59 @@ class ApiService {
     );
   }
 
-  static Future<void> sendFeedback(
-      String resultId, String feedbackType) async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/feedback_log.json');
+  /// Sends the photo, the AI reply, and the user's verdict to the backend
+  /// so analysis quality can be reviewed. Best-effort: failures are silent —
+  /// feedback must never break the UI.
+  static Future<void> sendFeedback({
+    required File imageFile,
+    required ProductResult result,
+    required String verdict,
+  }) async {
+    try {
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (idToken == null) return;
 
-    List<dynamic> existing = [];
-    if (await file.exists()) {
-      try {
-        existing = jsonDecode(await file.readAsString()) as List<dynamic>;
-      } catch (_) {
-        existing = [];
-      }
-    }
+      final bytes = await compute(_resizeSync, await imageFile.readAsBytes());
 
-    existing.add({
-      'result_id': resultId,
-      'feedback_type': feedbackType,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$_kBaseUrl/feedback'),
+      )
+        ..headers['Authorization'] = 'Bearer $idToken'
+        ..fields['verdict'] = verdict
+        ..fields['analysis'] = jsonEncode({
+          'original_name': result.originalName,
+          'translated_name': result.translatedName,
+          'description': result.description,
+          'analog_suggestion': result.analogSuggestion,
+        });
 
-    await file.writeAsString(jsonEncode(existing));
+      request.files.add(http.MultipartFile.fromBytes(
+        'image',
+        bytes,
+        filename: 'photo.jpg',
+        contentType: MediaType('image', 'jpeg'),
+      ));
+
+      await request.send().timeout(const Duration(seconds: 30));
+    } catch (_) {}
   }
 
   // Runs on a separate isolate via compute() to avoid blocking the UI.
+  // Always re-encodes — even when no resize is needed — so EXIF metadata
+  // (GPS, capture time, device info) is stripped on-device and never
+  // leaves the phone.
   static Uint8List _resizeSync(Uint8List bytes) {
-    const maxDimension = 1500;
+    const maxDimension = 1024;
     final decoded = img.decodeImage(bytes);
     if (decoded == null) return bytes;
     final long =
         decoded.width > decoded.height ? decoded.width : decoded.height;
-    if (long <= maxDimension) return bytes;
-    final resized = decoded.width >= decoded.height
-        ? img.copyResize(decoded, width: maxDimension)
-        : img.copyResize(decoded, height: maxDimension);
+    final resized = long <= maxDimension
+        ? decoded
+        : decoded.width >= decoded.height
+            ? img.copyResize(decoded, width: maxDimension)
+            : img.copyResize(decoded, height: maxDimension);
     return img.encodeJpg(resized, quality: 85);
   }
 }

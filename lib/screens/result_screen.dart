@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import '../models/product_result.dart';
 import '../services/api_service.dart';
 import '../services/history_service.dart';
 import '../services/ocr_service.dart';
-import '../services/usage_service.dart';
 
 class ResultScreen extends StatefulWidget {
   final File imageFile;
@@ -53,13 +53,18 @@ class _ResultScreenState extends State<ResultScreen> {
       HistoryEntry? entry;
       if (result.isProduct) {
         entry = await HistoryService.save(result, widget.imageFile);
-        await UsageService.recordScan();
       }
       if (!mounted) return;
       setState(() {
         _result = result;
         _entry = entry;
         _ocrText = ocrText;
+        _loading = false;
+      });
+    } on ScanLimitException {
+      if (!mounted) return;
+      setState(() {
+        _error = context.l10n.homeNoScansRemaining;
         _loading = false;
       });
     } catch (e) {
@@ -75,6 +80,18 @@ class _ResultScreenState extends State<ResultScreen> {
     if (_entry == null) return;
     final isChange = _entry!.feedback != null;
     await HistoryService.setFeedback(_entry!, feedbackValue);
+    if (!isChange && _result != null) {
+      // Fire-and-forget: photo + AI reply + verdict, disclosed under the buttons.
+      unawaited(ApiService.sendFeedback(
+        imageFile: widget.imageFile,
+        result: _result!,
+        verdict: switch (feedbackValue) {
+          HistoryService.feedbackCorrect => 'correct',
+          HistoryService.feedbackAlmost => 'almost',
+          _ => 'wrong',
+        },
+      ));
+    }
     if (!mounted) return;
     setState(() {});
     if (!isChange) Navigator.pop(context);
@@ -283,7 +300,10 @@ class _ResultScreenState extends State<ResultScreen> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
               children: [
                 Expanded(
                   child: _FeedbackButton(
@@ -317,6 +337,19 @@ class _ResultScreenState extends State<ResultScreen> {
                     onTap: () => _sendFeedback(HistoryService.feedbackWrong),
                   ),
                 ),
+              ],
+                ),
+                if (entry?.feedback == null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.resultFeedbackDisclosure,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

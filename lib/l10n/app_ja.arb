@@ -63,6 +63,7 @@
   "resultFeedbackCorrect": "正しい",
   "resultFeedbackDontKnow": "わからない",
   "resultFeedbackWrong": "間違い",
+  "resultFeedbackDisclosure": "精度向上のため、写真とこの結果はdeFindに送信されます（3か月間保存）。",
 
   "settingsTitle": "設定",
   "settingsAccount": "アカウント",

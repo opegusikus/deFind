@@ -5,7 +5,7 @@ import 'package:image/image.dart' as img;
 const int _kDownsampleWidth = 400;
 const double _kDarkThreshold = 40.0;
 const double _kBrightThreshold = 230.0;
-const double _kBlurThreshold = 600.0;
+const double _kBlurThreshold = 400.0;
 
 enum QualityIssue { blurry, tooDark, tooBright }
 

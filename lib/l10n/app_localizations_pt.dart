@@ -193,6 +193,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get resultFeedbackWrong => 'Errado';
 
   @override
+  String get resultFeedbackDisclosure =>
+      'Sua foto e este resultado são enviados ao deFind para melhorar a precisão. Guardados por 3 meses.';
+
+  @override
   String get settingsTitle => 'Configurações';
 
   @override

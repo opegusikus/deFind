@@ -193,6 +193,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get resultFeedbackWrong => 'Неправильно';
 
   @override
+  String get resultFeedbackDisclosure =>
+      'Щоб покращити точність, фото та цей результат надсилаються deFind. Зберігаються 3 місяці.';
+
+  @override
   String get settingsTitle => 'Налаштування';
 
   @override
