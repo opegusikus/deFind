@@ -24,15 +24,17 @@ void main() async {
   }
 
   final Widget home;
-  if (FirebaseAuth.instance.currentUser == null) {
+  final termsAccepted = await UserPreferences.isTermsAccepted();
+  if (!termsAccepted) {
+    // Terms/Privacy must be accepted before sign-in - no network calls
+    // (including auth) should happen before the user has consented.
+    home = const OnboardingScreen(termsOnly: true);
+  } else if (FirebaseAuth.instance.currentUser == null) {
     home = const SignInScreen();
   } else {
     final onboardingDone = await UserPreferences.isOnboardingComplete();
-    final termsAccepted = await UserPreferences.isTermsAccepted();
     if (!onboardingDone) {
-      home = const OnboardingScreen();
-    } else if (!termsAccepted) {
-      home = const OnboardingScreen(termsOnly: true);
+      home = const OnboardingScreen(skipTerms: true);
     } else {
       home = const HomeScreen();
     }

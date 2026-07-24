@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geocoding/geocoding.dart';
@@ -7,17 +8,21 @@ import '../l10n/l10n.dart';
 import '../services/user_preferences.dart';
 import '../utils/country_names.dart';
 import 'home_screen.dart';
+import 'sign_in_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   /// Editing existing location settings - skips the terms page.
   final bool allowSkip;
   /// Show only the terms page when the policy was updated.
   final bool termsOnly;
+  /// Terms were already accepted before sign-in - skip straight to location.
+  final bool skipTerms;
 
   const OnboardingScreen({
     super.key,
     this.allowSkip = false,
     this.termsOnly = false,
+    this.skipTerms = false,
   });
 
   @override
@@ -47,7 +52,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   //   1 - Current location (skipped when termsOnly)
   //   2 - Home country     (skipped when termsOnly)
 
-  int get _firstStep => widget.allowSkip ? 1 : 0;
+  bool get _skipsTermsStep => widget.allowSkip || widget.skipTerms;
+
+  int get _firstStep => _skipsTermsStep ? 1 : 0;
 
   bool get _canAdvance {
     if (_step == 0) return _termsAccepted && _privacyAccepted;
@@ -65,6 +72,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _termsAccepted = true;
       _privacyAccepted = true;
       _loadExisting();
+    } else if (widget.skipTerms) {
+      _termsAccepted = true;
+      _privacyAccepted = true;
+      // Landing directly on the location step (terms accepted pre-sign-in) -
+      // normally auto-detection kicks off in _advance() when transitioning
+      // into step 1, but that transition never happens here.
+      _detecting = true;
+      _detectCurrentCountry();
     }
   }
 
@@ -195,12 +210,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     if (widget.allowSkip) {
       Navigator.pop(context);
-    } else {
+      return;
+    }
+    // termsOnly is shown both pre-sign-in (fresh install) and post-sign-in
+    // (policy version bump) - only the former should route to sign-in next.
+    if (widget.termsOnly && FirebaseAuth.instance.currentUser == null) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        MaterialPageRoute(builder: (_) => const SignInScreen()),
       );
+      return;
     }
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
   }
 
   @override
@@ -314,7 +338,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildProgressDots(ColorScheme colorScheme) {
-    final dots = widget.allowSkip ? [1, 2] : [0, 1, 2];
+    final dots = _skipsTermsStep ? [1, 2] : [0, 1, 2];
     return Row(
       children: [
         for (int i = 0; i < dots.length; i++) ...[

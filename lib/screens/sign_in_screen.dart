@@ -64,7 +64,7 @@ class _SignInScreenState extends State<SignInScreen> {
     if (!mounted) return;
     final Widget next;
     if (!onboardingDone) {
-      next = const OnboardingScreen();
+      next = OnboardingScreen(skipTerms: termsAccepted);
     } else if (!termsAccepted) {
       next = const OnboardingScreen(termsOnly: true);
     } else {

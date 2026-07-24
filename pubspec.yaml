@@ -2,7 +2,7 @@ name: defind
 description: "deFind — AI-powered product recognition and translation."
 publish_to: 'none'
 
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.12.2

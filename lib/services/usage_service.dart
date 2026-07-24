@@ -20,26 +20,25 @@ class UsageService {
     return _firestore.collection('users').doc(uid);
   }
 
-  static Future<int> _todayCount() async {
-    final doc = _userDoc;
-    if (doc == null) return 0;
-    final snap = await doc.get();
-    if (!snap.exists) return 0;
-    final data = snap.data()!;
-    if ((data['last_scan_date'] as String?) != _today) return 0;
-    return (data['scans_today'] as int?) ?? 0;
-  }
-
+  /// Scans the user has left to spend right now: purchased credits plus the
+  /// free daily allowance not yet used today. Mirrors the server's order in
+  /// usage.ts (credits are consumed before free scans). Display-only.
   static Future<int> remainingScans() async {
     try {
-      final claims =
-          (await FirebaseAuth.instance.currentUser?.getIdTokenResult())?.claims;
-      // Unlimited testers: always show the full default allowance.
-      if (claims?['tester'] == true) return _dailyLimit;
-      // scan_limit claim raises the daily limit (e.g. 100 for testers).
-      final limit = (claims?['scan_limit'] as num?)?.toInt() ?? _dailyLimit;
-      final count = await _todayCount();
-      return (limit - count).clamp(0, limit);
+      final doc = _userDoc;
+      if (doc == null) return _dailyLimit;
+      final snap = await doc.get();
+      if (!snap.exists) return _dailyLimit;
+      final data = snap.data()!;
+      // Allowances live on the user doc (written only by the server), so
+      // granting one takes effect on the next refresh — no re-login needed.
+      if (data['unlimited'] == true) return _dailyLimit;
+      final credits = (data['scan_credits'] as num?)?.toInt() ?? 0;
+      final usedToday = (data['last_scan_date'] as String?) == _today
+          ? (data['scans_today'] as int?) ?? 0
+          : 0;
+      final freeLeft = (_dailyLimit - usedToday).clamp(0, _dailyLimit);
+      return credits + freeLeft;
     } catch (_) {
       return _dailyLimit;
     }
