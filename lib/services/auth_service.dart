@@ -1,6 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'api_service.dart';
 
 class AuthService {
   static final _auth = FirebaseAuth.instance;
@@ -71,7 +71,12 @@ class AuthService {
       );
     }
 
-    await FirebaseFirestore.instance.collection('users').doc(user.uid).delete();
+    // Remove all server-side data (feedback + usage records) BEFORE deleting
+    // the account, while the UID still exists. If this throws, the account is
+    // left intact so the user can retry — we never orphan server data that can
+    // no longer be matched to a user.
+    await ApiService.deleteAccountData();
+
     await user.delete();
 
     if (providers.contains('google.com')) {

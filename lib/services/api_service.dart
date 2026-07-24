@@ -141,6 +141,27 @@ class ApiService {
     } catch (_) {}
   }
 
+  /// Deletes all server-side data for the current user (feedback + usage
+  /// records) via the backend. Throws if the backend does not confirm
+  /// success, so account deletion can be aborted and retried rather than
+  /// leaving orphaned data that can no longer be matched to the user.
+  static Future<void> deleteAccountData() async {
+    final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+    if (idToken == null) throw Exception('Not authenticated');
+
+    final response = await http
+        .post(
+          Uri.parse('$_kBaseUrl/account/delete'),
+          headers: {'Authorization': 'Bearer $idToken'},
+        )
+        .timeout(const Duration(seconds: 30));
+
+    if (response.statusCode != 200) {
+      throw HttpException(
+          'Account data deletion failed (${response.statusCode})');
+    }
+  }
+
   // Runs on a separate isolate via compute() to avoid blocking the UI.
   // Always re-encodes — even when no resize is needed — so EXIF metadata
   // (GPS, capture time, device info) is stripped on-device and never
