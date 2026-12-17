@@ -426,11 +426,11 @@ abstract class AppLocalizations {
   /// **'Wrong'**
   String get resultFeedbackWrong;
 
-  /// No description provided for @resultFeedbackDisclosure.
+  /// No description provided for @resultFeedbackQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Your photo and this result are sent to deFind to help improve accuracy. Kept for 3 months.'**
-  String get resultFeedbackDisclosure;
+  /// **'Was this correct?'**
+  String get resultFeedbackQuestion;
 
   /// No description provided for @settingsTitle.
   ///

@@ -63,7 +63,7 @@
   "resultFeedbackCorrect": "Правильно",
   "resultFeedbackDontKnow": "Не знаю",
   "resultFeedbackWrong": "Неправильно",
-  "resultFeedbackDisclosure": "Щоб покращити точність, фото та цей результат надсилаються deFind. Зберігаються 3 місяці.",
+  "resultFeedbackQuestion": "Чи правильний результат?",
 
   "settingsTitle": "Налаштування",
   "settingsAccount": "Акаунт",

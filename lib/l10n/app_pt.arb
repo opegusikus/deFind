@@ -73,7 +73,7 @@
   "resultFeedbackCorrect": "Correto",
   "resultFeedbackDontKnow": "Não sei",
   "resultFeedbackWrong": "Errado",
-  "resultFeedbackDisclosure": "Sua foto e este resultado são enviados ao deFind para melhorar a precisão. Guardados por 3 meses.",
+  "resultFeedbackQuestion": "Este resultado está correto?",
 
   "settingsTitle": "Configurações",
   "settingsAccount": "Conta",

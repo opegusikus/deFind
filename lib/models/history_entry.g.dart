@@ -21,7 +21,7 @@ class HistoryEntryAdapter extends TypeAdapter<HistoryEntry> {
       originalName: fields[1] as String,
       translatedName: fields[2] as String,
       description: fields[3] as String,
-      analogSuggestion: fields[4] as String?,
+      analogSuggestions: (fields[4] as List).cast<String>(),
       imagePath: fields[5] as String,
       timestamp: fields[6] as DateTime,
     )..feedback = fields[7] as int?;
@@ -40,7 +40,7 @@ class HistoryEntryAdapter extends TypeAdapter<HistoryEntry> {
       ..writeByte(3)
       ..write(obj.description)
       ..writeByte(4)
-      ..write(obj.analogSuggestion)
+      ..write(obj.analogSuggestions)
       ..writeByte(5)
       ..write(obj.imagePath)
       ..writeByte(6)

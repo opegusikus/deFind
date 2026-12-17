@@ -87,19 +87,13 @@ class ApiService {
       throw const FormatException('Could not parse server response as JSON');
     }
 
-    String? analog = parsed['analog_suggestion'] as String?;
-    if (analog != null &&
-        (analog.isEmpty || analog.toLowerCase() == 'null')) {
-      analog = null;
-    }
-
     return ProductResult(
       id: '${DateTime.now().millisecondsSinceEpoch}',
       isProduct: parsed['is_product'] as bool? ?? true,
       originalName: parsed['original_name'] as String? ?? 'Unknown',
       translatedName: parsed['translated_name'] as String? ?? 'Unknown',
       description: parsed['description'] as String? ?? '',
-      analogSuggestion: analog,
+      analogSuggestions: ProductResult.parseAnalogs(parsed),
     );
   }
 
@@ -127,7 +121,7 @@ class ApiService {
           'original_name': result.originalName,
           'translated_name': result.translatedName,
           'description': result.description,
-          'analog_suggestion': result.analogSuggestion,
+          'analog_suggestions': result.analogSuggestions,
         });
 
       request.files.add(http.MultipartFile.fromBytes(

@@ -36,7 +36,7 @@ class HistoryService {
       originalName: result.originalName,
       translatedName: result.translatedName,
       description: result.description,
-      analogSuggestion: result.analogSuggestion,
+      analogSuggestions: result.analogSuggestions,
       imagePath: thumbPath,
       timestamp: DateTime.now(),
     );

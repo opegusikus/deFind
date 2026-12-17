@@ -182,8 +182,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resultFeedbackWrong => '間違い';
 
   @override
-  String get resultFeedbackDisclosure =>
-      '精度向上のため、写真とこの結果はdeFindに送信されます（3か月間保存）。';
+  String get resultFeedbackQuestion => 'この結果は正しいですか？';
 
   @override
   String get settingsTitle => '設定';

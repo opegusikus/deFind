@@ -9,6 +9,9 @@ import '../services/api_service.dart';
 import '../services/history_service.dart';
 import '../services/ocr_service.dart';
 
+/// Background for value containers (product name, translation, analogs).
+const Color _kValueChipColor = Color(0xFF0F8F76);
+
 class ResultScreen extends StatefulWidget {
   final File imageFile;
   final HistoryEntry? historyEntry;
@@ -227,12 +230,10 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget _buildResult(AppLocalizations l10n) {
     final result = _result!;
     final entry = _entry;
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
@@ -284,25 +285,39 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
                 ],
                 const SizedBox(height: 20),
-                _Field(label: l10n.resultFieldProduct, value: result.originalName),
+                _Field(
+                  label: l10n.resultFieldProduct,
+                  value: result.originalName,
+                  emphasized: true,
+                ),
                 const SizedBox(height: 12),
-                _Field(label: l10n.resultFieldTranslated, value: result.translatedName),
+                _Field(
+                  label: l10n.resultFieldTranslated,
+                  value: result.translatedName,
+                  emphasized: true,
+                ),
                 const SizedBox(height: 12),
                 _Field(label: l10n.resultFieldDescription, value: result.description),
-                if (result.analogSuggestion != null) ...[
+                if (result.analogSuggestions.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  _Field(label: l10n.resultFieldAnalog, value: result.analogSuggestion!),
+                  _ChipField(
+                    label: l10n.resultFieldAnalog,
+                    values: result.analogSuggestions,
+                  ),
                 ],
-              ],
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+                const SizedBox(height: 28),
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    l10n.resultFeedbackQuestion,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
               children: [
                 Expanded(
@@ -339,31 +354,23 @@ class _ResultScreenState extends State<ResultScreen> {
                 ),
               ],
                 ),
-                if (entry?.feedback == null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.resultFeedbackDisclosure,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
               ],
             ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _Field extends StatelessWidget {
+/// A labelled group rendering one filled pill per value, so each suggestion
+/// reads as a distinct item rather than free-form text.
+class _ChipField extends StatelessWidget {
   final String label;
-  final String value;
+  final List<String> values;
 
-  const _Field({required this.label, required this.value});
+  const _ChipField({
+    required this.label,
+    required this.values,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -377,8 +384,69 @@ class _Field extends StatelessWidget {
                 letterSpacing: 0.8,
               ),
         ),
+        const SizedBox(height: 6),
+        for (var i = 0; i < values.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: const BoxDecoration(
+              color: _kValueChipColor,
+              // Fully rounded: the radius clamps to half the height, giving
+              // semicircular ends regardless of the text length.
+              borderRadius: BorderRadius.all(Radius.circular(999)),
+            ),
+            child: Text(
+              values[i],
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  final String label;
+  final String value;
+
+  /// Bolder and slightly larger — used for the product name and translation.
+  final bool emphasized;
+
+  const _Field({
+    required this.label,
+    required this.value,
+    this.emphasized = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: textTheme.labelSmall?.copyWith(
+            color: Colors.grey,
+            letterSpacing: 0.8,
+          ),
+        ),
         const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.bodyLarge),
+        Text(
+          value,
+          style: emphasized
+              ? textTheme.bodyLarge?.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                )
+              : textTheme.bodyLarge,
+        ),
       ],
     );
   }

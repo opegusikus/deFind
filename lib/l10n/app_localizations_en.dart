@@ -191,8 +191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultFeedbackWrong => 'Wrong';
 
   @override
-  String get resultFeedbackDisclosure =>
-      'Your photo and this result are sent to deFind to help improve accuracy. Kept for 3 months.';
+  String get resultFeedbackQuestion => 'Was this correct?';
 
   @override
   String get settingsTitle => 'Settings';

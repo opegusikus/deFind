@@ -18,7 +18,7 @@ class HistoryEntry extends HiveObject {
   final String description;
 
   @HiveField(4)
-  final String? analogSuggestion;
+  final List<String> analogSuggestions;
 
   @HiveField(5)
   final String imagePath;
@@ -34,7 +34,7 @@ class HistoryEntry extends HiveObject {
     required this.originalName,
     required this.translatedName,
     required this.description,
-    this.analogSuggestion,
+    this.analogSuggestions = const [],
     required this.imagePath,
     required this.timestamp,
   });
@@ -44,6 +44,6 @@ class HistoryEntry extends HiveObject {
         originalName: originalName,
         translatedName: translatedName,
         description: description,
-        analogSuggestion: analogSuggestion,
+        analogSuggestions: analogSuggestions,
       );
 }
